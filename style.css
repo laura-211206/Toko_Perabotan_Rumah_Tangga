@@ -30,8 +30,9 @@ p {
 /* HALAMAN LOGIN */
 .login-container {
     display: flex;
-    max-width: 1000px;
-    min-height: 550px;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 600px;
     margin: 20px auto;
     background-color: #FFFFFF;
     border-radius: 18px;
@@ -39,33 +40,37 @@ p {
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
 }
 
-/* BAGIAN INFORMASI */
+/* BAGIAN INFORMASI DI ATAS GAMBAR */
 .login-info {
     flex: 1;
-    background-color: #A8B5A0;
+    background-color: transparent;
     padding: 60px 40px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    position: relative;
+    z-index: 1;
 }
 
 .login-info h1 {
-    color: #3F4A3C;
+    color: #FFFFFF;
     font-size: 30px;
 }
 
 .login-info p {
-    color: #3F4A3C;
+    color: #FFFFFF;
     line-height: 1.7;
 }
 
 /* BAGIAN FORM LOGIN */
 .login-form {
+    width: 50%;
     flex: 1;
     padding: 60px 45px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    box-sizing: border-box;
 }
 
 .login-form h2 {
@@ -1109,4 +1114,45 @@ body:has(.customer-dashboard) {
 
 #btnKembaliDariSemuaProduk:hover {
     background-color: #3F4A3C;
+}
+/* GAMBAR SEBAGAI LATAR BELAKANG LOGIN */
+.login-image {
+    width: 50%;
+    min-height: 600px;
+    background-image: url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+/* TULISAN DI ATAS GAMBAR */
+.login-image .login-info {
+    position: relative;
+    z-index: 1;
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.login-image .login-info h1 {
+    color: #FFFFFF;
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.login-image .login-info p {
+    color: #FFFFFF;
+    font-size: 16px;
+    line-height: 1.6;
+}
+.login-image::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
 }
