@@ -1,0 +1,1580 @@
+
+// KONEKSI SUPABASE
+const SUPABASE_URL = "https://vsoofqwpvxemzlntflqs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ryg8Qfo1Y_a5hCxp2TB1iQ_u5_bgGDu";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Koneksi Supabase berhasil dimuat!");
+
+// MENAMPILKAN STATISTIK DASHBOARD ADMIN
+async function tampilkanStatistikDashboard() {
+
+    // Menghitung jumlah produk
+    const { count: jumlahProduk, error: errorProduk } =
+        await supabaseClient
+            .from("produk")
+            .select("id_produk", { count: "exact", head: true });
+
+    // Menghitung jumlah pelanggan
+    const { count: jumlahPelanggan, error: errorPelanggan } =
+        await supabaseClient
+            .from("pelanggan")
+            .select("id_pelanggan", { count: "exact", head: true });
+
+    // Mengambil data transaksi
+    const { data: transaksi, error: errorTransaksi } =
+        await supabaseClient
+            .from("transaksi")
+            .select("total_harga, status_transaksi");
+
+    if (errorProduk || errorPelanggan || errorTransaksi) {
+        console.error("Gagal memuat statistik Dashboard:", {
+            errorProduk,
+            errorPelanggan,
+            errorTransaksi
+        });
+
+        alert("Statistik Dashboard gagal dimuat. Periksa koneksi database dan izin akses.");
+        return;
+    }
+
+    // Menghitung total transaksi
+    const jumlahTransaksi = transaksi.length;
+
+    // Menghitung penjualan dari transaksi yang sudah selesai
+    let totalPenjualan = 0;
+
+    transaksi.forEach(function(item) {
+        if (item.status_transaksi === "Selesai") {
+            totalPenjualan += Number(item.total_harga) || 0;
+        }
+    });
+
+    // Menampilkan hasil ke kartu Dashboard
+    document.getElementById("totalProduk").textContent =
+        jumlahProduk ?? 0;
+
+    document.getElementById("totalPelanggan").textContent =
+        jumlahPelanggan ?? 0;
+
+    document.getElementById("totalTransaksi").textContent =
+        jumlahTransaksi;
+
+    document.getElementById("totalPenjualan").textContent =
+        totalPenjualan.toLocaleString("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        });
+}
+
+// MENGATUR PERPINDAHAN TAMPILAN
+function tampilkanHalaman(idHalaman) {
+    const semuaHalaman = [
+        "halamanLogin",
+        "halamanRegister",
+        "halamanAdmin",
+        "halamanPelangganUtama"
+    ];
+
+    semuaHalaman.forEach(function(id) {
+        const halaman = document.getElementById(id);
+
+        if (halaman) {
+            halaman.style.display = "none";
+        }
+    });
+
+    const halamanTujuan = document.getElementById(idHalaman);
+
+    if (halamanTujuan) {
+        halamanTujuan.style.display = "block";
+    }
+}
+
+ // NAVIGASI MENU ADMIN
+const menuAdmin = document.querySelectorAll(".menu-admin");
+
+menuAdmin.forEach(function(menu) {
+    menu.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        const halamanTujuan = this.dataset.halaman;
+
+        const semuaKontenAdmin = [
+            "dashboardAdmin",
+            "halamanProduk",
+            "halamanPelanggan",
+            "halamanTransaksi",
+            "halamanLaporan"
+        ];
+
+        semuaKontenAdmin.forEach(function(id) {
+            document.getElementById(id).style.display = "none";
+        });
+
+        document.getElementById(halamanTujuan).style.display = "block";
+
+        menuAdmin.forEach(function(item) {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+        if (halamanTujuan === "dashboardAdmin") {
+            tampilkanStatistikDashboard();
+        }
+        if (halamanTujuan === "halamanProduk") {
+            tampilkanKategoriProduk();
+            tampilkanDataProduk();
+        }
+        if (halamanTujuan === "halamanPelanggan") {
+            tampilkanDataPelanggan();
+        }
+        if (halamanTujuan === "halamanTransaksi") {
+            tampilkanDataTransaksi();
+        }
+        if (halamanTujuan === "halamanLaporan") {
+            tampilkanLaporanPenjualan();
+        }
+    });
+});
+
+// MEMILIH ROLE ADMIN ATAU PELANGGAN
+const roleButtons = document.querySelectorAll(".role-option");
+
+roleButtons.forEach((button) => {
+    button.addEventListener("click", function () {
+        roleButtons.forEach((item) => {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+    });
+});
+
+// MENGUJI KONEKSI DATABASE
+async function tesKoneksiSupabase() {
+    const { data, error } = await supabaseClient
+        .from("kategori")
+        .select("*")
+        .limit(1);
+
+    if (error) {
+        console.log(
+            "Database belum berhasil diakses:",
+            error.message
+        );
+    } else {
+        console.log("Database berhasil diakses!", data);
+    }
+}
+
+tesKoneksiSupabase();
+
+// PINDAH ANTARA LOGIN DAN REGISTRASI
+const linkDaftar = document.getElementById("linkDaftar");
+const linkLogin = document.getElementById("linkLogin");
+
+if (linkDaftar) {
+    linkDaftar.addEventListener("click", function(event) {
+        event.preventDefault();
+        tampilkanHalaman("halamanRegister");
+    });
+}
+
+if (linkLogin) {
+    linkLogin.addEventListener("click", function(event) {
+        event.preventDefault();
+        tampilkanHalaman("halamanLogin");
+    });
+}
+
+// PENDAFTARAN AKUN PELANGGAN
+const formRegister = document.getElementById("formRegister");
+
+if (formRegister) {
+    formRegister.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const nama = document.getElementById("nama").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const konfirmasiPassword = document.getElementById("konfirmasiPassword").value;
+
+        if (password !== konfirmasiPassword) {
+            alert("Konfirmasi password tidak sama!");
+            return;
+        }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                data: {
+                    nama_lengkap: nama
+                }
+            }
+        });
+
+        if (error) {
+            alert("Pendaftaran gagal: " + error.message);
+            return;
+        }
+
+        
+        alert("Pendaftaran berhasil! Silakan periksa email untuk konfirmasi akun jika diminta.");
+
+        formRegister.reset();
+        tampilkanHalaman("halamanLogin");
+
+    });
+}
+
+// LOGIN ADMIN DAN PELANGGAN
+const formLogin = document.getElementById("formLogin");
+
+if (formLogin) {
+    formLogin.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("emailLogin").value.trim();
+        const password = document.getElementById("passwordLogin").value;
+
+        const roleAktif = document.querySelector(".role-option.active");
+        const roleDipilih = roleAktif.dataset.role;
+
+        // LOGIN KE SUPABASE
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) {
+            alert("Login gagal: " + error.message);
+            return;
+        }
+
+        // MENGAMBIL PROFIL PENGGUNA
+        const { data: profil, error: errorProfil } = await supabaseClient
+            .from("profil_pengguna")
+            .select("nama_lengkap, role")
+            .eq("id", data.user.id)
+            .single();
+
+        if (errorProfil || !profil) {
+            await supabaseClient.auth.signOut();
+            alert("Profil pengguna tidak ditemukan.");
+            return;
+        }
+
+        // MEMERIKSA ROLE
+        if (profil.role !== roleDipilih) {
+            await supabaseClient.auth.signOut();
+            alert("Role yang dipilih tidak sesuai dengan akun Anda.");
+            return;
+        }
+        
+        alert("Login berhasil! Selamat datang, " + profil.nama_lengkap);
+
+        if (profil.role === "admin") {
+            tampilkanHalaman("halamanAdmin");
+
+            tampilkanStatistikDashboard();
+        }
+        else {
+            tampilkanHalaman("halamanPelangganUtama");
+            tampilkanProdukPelanggan();
+        }
+
+    });
+}
+
+// MEMBUKA DAN MENUTUP FORM TAMBAH PRODUK
+const btnTambahProduk = document.getElementById("btnTambahProduk");
+const btnBatalProduk = document.getElementById("btnBatalProduk");
+const formProduk = document.getElementById("formProduk");
+
+if (btnTambahProduk && formProduk) {
+    btnTambahProduk.addEventListener("click", function () {
+        formProduk.style.display = "block";
+        btnTambahProduk.style.display = "none";
+    });
+}
+
+if (btnBatalProduk && formProduk) {
+    btnBatalProduk.addEventListener("click", function () {
+        formProduk.style.display = "none";
+
+        if (btnTambahProduk) {
+            btnTambahProduk.style.display = "inline-block";
+        }
+    });
+}
+
+// MENAMPILKAN KATEGORI DARI SUPABASE
+async function tampilkanKategoriProduk() {
+    const pilihanKategori = document.getElementById("kategoriProduk");
+
+    if (!pilihanKategori) return;
+
+    const { data, error } = await supabaseClient
+        .from("kategori")
+        .select("*")
+        .order("id_kategori", { ascending: true });
+
+    if (error) {
+        console.error("Gagal mengambil kategori:", error.message);
+        alert("Kategori gagal dimuat: " + error.message);
+        return;
+    }
+
+    pilihanKategori.innerHTML = '<option value="">Pilih Kategori</option>';
+
+    data.forEach(function (kategori) {
+        const option = document.createElement("option");
+        option.value = kategori.id_kategori;
+        option.textContent = kategori.nama_kategori;
+        pilihanKategori.appendChild(option);
+    });
+}
+
+tampilkanKategoriProduk();
+
+// MENYIMPAN PRODUK KE SUPABASE
+const formTambahProduk = document.getElementById("formTambahProduk");
+
+
+if (formTambahProduk) {
+    formTambahProduk.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const namaProduk = document.getElementById("namaProduk").value.trim();
+        const kategoriProduk = document.getElementById("kategoriProduk").value;
+        const hargaProduk = document.getElementById("hargaProduk").value;
+        const stokProduk = document.getElementById("stokProduk").value;
+        const deskripsiProduk = document.getElementById("deskripsiProduk").value.trim();
+        const fotoProduk = document.getElementById("fotoProduk").value.trim();
+
+        const dataProduk = {
+            nama_produk: namaProduk,
+            id_kategori: Number(kategoriProduk),
+            harga: Number(hargaProduk),
+            stok: Number(stokProduk),
+            deskripsi: deskripsiProduk,
+            foto_produk: fotoProduk || null
+        };
+
+        let hasil;
+
+        if (window.idProdukDiedit) {
+            hasil = await supabaseClient
+                .from("produk")
+                .update(dataProduk)
+                .eq("id_produk", window.idProdukDiedit);
+        } else {
+            hasil = await supabaseClient
+                .from("produk")
+                .insert([dataProduk]);
+        }
+
+        if (hasil.error) {
+            alert("Produk gagal disimpan: " + hasil.error.message);
+            console.error(hasil.error);
+            return;
+        }
+
+        alert(window.idProdukDiedit
+            ? "Produk berhasil diperbarui!"
+            : "Produk berhasil disimpan!");
+
+        window.idProdukDiedit = null;
+
+        formTambahProduk.reset();
+        document.getElementById("formProduk").style.display = "none";
+        document.getElementById("btnTambahProduk").style.display = "inline-block";
+
+        tampilkanDataProduk();
+    });
+}
+
+// MENAMPILKAN DATA PRODUK DARI SUPABASE
+async function tampilkanDataProduk() {
+    const daftarProduk = document.getElementById("daftarProduk");
+
+    if (!daftarProduk) return;
+
+    const { data, error } = await supabaseClient
+        .from("produk")
+        .select(`
+            id_produk,
+            nama_produk,
+            harga,
+            stok,
+            kategori (
+                nama_kategori
+            )
+        `)
+        .order("id_produk", { ascending: true });
+
+    if (error) {
+        console.error("Gagal mengambil data produk:", error.message);
+        daftarProduk.innerHTML = `
+            <tr>
+                <td colspan="6">Gagal memuat data produk.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    console.log("Data produk dari Supabase:", data);
+
+    if (data.length === 0) {
+        daftarProduk.innerHTML = `
+            <tr>
+                <td colspan="6">Belum ada produk.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    daftarProduk.innerHTML = "";
+
+    data.forEach(function(produk, index) {
+        const baris = document.createElement("tr");
+
+        const namaKategori = produk.kategori
+            ? produk.kategori.nama_kategori
+            : "-";
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${produk.nama_produk}</td>
+            <td>${namaKategori}</td>
+            <td>${Number(produk.harga).toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</td>
+            <td>${produk.stok}</td>
+            <td>
+                <button
+                    class="btn-edit-produk"
+                    data-id="${produk.id_produk}"
+                    style="background-color: #A8B5A0; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px;">
+                    Edit
+                </button>
+
+                <button
+                    class="btn-hapus-produk"
+                    data-id="${produk.id_produk}"
+                    style="background-color: #E8A09A; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;">
+                    Hapus
+                </button>
+            </td>
+        `;
+
+        daftarProduk.appendChild(baris);
+
+        // Tombol Edit
+        const tombolEdit = baris.querySelector(".btn-edit-produk");
+
+        tombolEdit.addEventListener("click", function() {
+            const idProduk = this.dataset.id;
+            editProduk(idProduk);
+        });
+
+        // Tombol Hapus
+        const tombolHapus = baris.querySelector(".btn-hapus-produk");
+
+        tombolHapus.addEventListener("click", function() {
+            const idProduk = this.dataset.id;
+            hapusProduk(idProduk);
+        });
+
+        tombolHapus.addEventListener("click", function() {
+            const idProduk = this.dataset.id;
+            hapusProduk(idProduk);
+        });
+    });
+}
+
+// MEMANGGIL FUNGSI SAAT HALAMAN PRODUK DIBUKA
+tampilkanDataProduk();
+
+// MEMERIKSA ROLE PENGGUNA YANG SEDANG LOGIN
+async function periksaRoleAdmin() {
+    const { data, error } = await supabaseClient.rpc("is_admin");
+
+    if (error) {
+        console.error("Gagal memeriksa role:", error.message);
+        return;
+    }
+
+    console.log("Apakah pengguna adalah Admin?", data);
+}
+
+periksaRoleAdmin();
+
+// MEMERIKSA SESI LOGIN SUPABASE
+async function periksaSesiLogin() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        console.error("Gagal memeriksa sesi:", error.message);
+        return;
+    }
+
+    if (!data.session) {
+        console.log("Status sesi: BELUM LOGIN");
+        return;
+    }
+
+    console.log("Status sesi: SUDAH LOGIN");
+    console.log("Email pengguna:", data.session.user.email);
+    console.log("ID pengguna:", data.session.user.id);
+}
+
+periksaSesiLogin();
+
+// LOGOUT ADMIN DAN PELANGGAN
+const btnLogoutAdmin = document.getElementById("btnLogoutAdmin");
+const btnLogoutPelanggan = document.getElementById("btnLogoutPelanggan");
+
+async function prosesLogout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Logout gagal: " + error.message);
+        return;
+    }
+
+    tampilkanHalaman("halamanLogin");
+    alert("Anda berhasil logout.");
+}
+
+if (btnLogoutAdmin) {
+    btnLogoutAdmin.addEventListener("click", function(event) {
+        event.preventDefault();
+        prosesLogout();
+    });
+}
+
+if (btnLogoutPelanggan) {
+    btnLogoutPelanggan.addEventListener("click", function(event) {
+        event.preventDefault();
+        prosesLogout();
+    });
+}
+// FUNGSI HAPUS PRODUK
+async function hapusProduk(id) {
+    const konfirmasi = confirm("Apakah Anda yakin ingin menghapus produk ini?");
+
+    if (!konfirmasi) return;
+
+    const { error } = await supabaseClient
+        .from("produk")
+        .delete()
+        .eq("id_produk", id);
+
+    if (error) {
+        alert("Gagal menghapus produk: " + error.message);
+        return;
+    }
+
+    alert("Produk berhasil dihapus!");
+    tampilkanDataProduk();
+}
+// FUNGSI MENGAMBIL DATA PRODUK UNTUK DIEDIT
+async function editProduk(id) {
+    const { data, error } = await supabaseClient
+        .from("produk")
+        .select("*")
+        .eq("id_produk", id)
+        .single();
+
+    if (error) {
+        alert("Gagal mengambil data produk: " + error.message);
+        return;
+    }
+
+    document.getElementById("namaProduk").value = data.nama_produk;
+    document.getElementById("kategoriProduk").value = data.id_kategori;
+    document.getElementById("hargaProduk").value = data.harga;
+    document.getElementById("stokProduk").value = data.stok;
+    document.getElementById("deskripsiProduk").value = data.deskripsi || "";
+
+    document.getElementById("formProduk").style.display = "block";
+
+    window.idProdukDiedit = id;
+}
+
+// MENAMPILKAN DATA PELANGGAN
+async function tampilkanDataPelanggan() {
+    const daftarPelanggan = document.getElementById("daftarPelanggan");
+
+    if (!daftarPelanggan) return;
+
+    const { data, error } = await supabaseClient
+        .from("pelanggan")
+        .select("*")
+        .order("id_pelanggan", { ascending: true });
+
+    if (error) {
+        console.error("Gagal mengambil data pelanggan:", error.message);
+
+        daftarPelanggan.innerHTML = `
+            <tr>
+                <td colspan="5">Gagal memuat data pelanggan.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    if (data.length === 0) {
+        daftarPelanggan.innerHTML = `
+            <tr>
+                <td colspan="5">Belum ada pelanggan.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    daftarPelanggan.innerHTML = "";
+
+    data.forEach(function(pelanggan, index) {
+        const baris = document.createElement("tr");
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${pelanggan.nama_pelanggan || "-"}</td>
+            <td>${pelanggan.email || "-"}</td>
+            <td>${pelanggan.no_telepon || "-"}</td>
+            <td>${pelanggan.alamat || "-"}</td>
+            <td>
+                <button class="btn-edit-pelanggan" onclick="formEditPelanggan(${pelanggan.id_pelanggan})">
+                    Edit
+                </button>
+
+                <button class="btn-hapus-pelanggan" onclick="hapusPelanggan(${pelanggan.id_pelanggan})">
+                    Hapus
+                </button>
+            </td>
+        `;
+
+        daftarPelanggan.appendChild(baris);
+    });
+}
+// FORM EDIT DATA PELANGGAN
+async function formEditPelanggan(id) {
+
+    const { data, error } = await supabaseClient
+        .from("pelanggan")
+        .select("*")
+        .eq("id_pelanggan", id)
+        .single();
+
+    if (error) {
+        alert("Gagal mengambil data pelanggan.");
+        console.error(error);
+        return;
+    }
+
+    const namaBaru = prompt(
+        "Masukkan nama pelanggan:",
+        data.nama_pelanggan
+    );
+
+    if (namaBaru === null) return;
+
+    const teleponBaru = prompt(
+        "Masukkan nomor telepon:",
+        data.no_telepon || ""
+    );
+
+    if (teleponBaru === null) return;
+
+    const alamatBaru = prompt(
+        "Masukkan alamat:",
+        data.alamat || ""
+    );
+
+    if (alamatBaru === null) return;
+
+    const { error: errorUpdate } = await supabaseClient
+        .from("pelanggan")
+        .update({
+            nama_pelanggan: namaBaru,
+            no_telepon: teleponBaru,
+            alamat: alamatBaru
+        })
+        .eq("id_pelanggan", id);
+
+    if (errorUpdate) {
+        alert("Gagal mengubah data pelanggan.");
+        console.error(errorUpdate);
+        return;
+    }
+
+    alert("Data pelanggan berhasil diperbarui!");
+
+    tampilkanDataPelanggan();
+}
+// HAPUS DATA PELANGGAN
+async function hapusPelanggan(id) {
+
+    const konfirmasi = confirm(
+        "Apakah kamu yakin ingin menghapus pelanggan ini?"
+    );
+
+    if (!konfirmasi) return;
+
+    const { error } = await supabaseClient
+        .from("pelanggan")
+        .delete()
+        .eq("id_pelanggan", id);
+
+    if (error) {
+        console.error("Gagal menghapus pelanggan:", error);
+
+        alert(
+            "Data pelanggan gagal dihapus. Pelanggan mungkin masih memiliki riwayat transaksi."
+        );
+        return;
+    }
+
+    alert("Data pelanggan berhasil dihapus!");
+
+    tampilkanDataPelanggan();
+}
+// MENAMPILKAN DATA TRANSAKSI
+async function tampilkanDataTransaksi() {
+    const daftarTransaksi = document.getElementById("daftarTransaksi");
+
+    if (!daftarTransaksi) return;
+
+    const { data, error } = await supabaseClient
+        .from("transaksi")
+        .select(`
+            id_transaksi,
+            tanggal_transaksi,
+            total_harga,
+            status_transaksi,
+            pelanggan (
+                nama_pelanggan
+            )
+        `)
+        .order("id_transaksi", { ascending: false });
+
+    if (error) {
+        console.error("Gagal mengambil data transaksi:", error.message);
+
+        daftarTransaksi.innerHTML = `
+            <tr>
+                <td colspan="6">Gagal memuat data transaksi.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    if (data.length === 0) {
+        daftarTransaksi.innerHTML = `
+            <tr>
+                <td colspan="6">Belum ada transaksi.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    daftarTransaksi.innerHTML = "";
+
+    data.forEach(function(transaksi, index) {
+        const baris = document.createElement("tr");
+
+        const tanggal = new Date(transaksi.tanggal_transaksi)
+            .toLocaleDateString("id-ID");
+
+        const namaPelanggan = transaksi.pelanggan
+            ? transaksi.pelanggan.nama_pelanggan
+            : "-";
+
+        const totalHarga = Number(transaksi.total_harga)
+            .toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            });
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${transaksi.id_transaksi}</td>
+            <td>${tanggal}</td>
+            <td>${namaPelanggan}</td>
+            <td>${totalHarga}</td>
+            <td>${transaksi.status_transaksi}</td>
+            <td>
+                <button onclick="lihatDetailTransaksi(${transaksi.id_transaksi})">
+                    Detail
+                </button>
+            </td>
+        `;
+
+        daftarTransaksi.appendChild(baris);
+    });
+}
+
+// MENAMPILKAN LAPORAN PENJUALAN
+async function tampilkanLaporanPenjualan() {
+
+    const daftarLaporan = document.getElementById("daftarLaporan");
+
+    if (!daftarLaporan) return;
+
+    const { data, error } = await supabaseClient
+        .from("transaksi")
+        .select(`
+            id_transaksi,
+            tanggal_transaksi,
+            total_harga,
+            status_transaksi,
+            pelanggan (
+                nama_pelanggan
+            )
+        `)
+        .order("id_transaksi", { ascending: false });
+
+    if (error) {
+        console.error("Gagal mengambil laporan:", error.message);
+        daftarLaporan.innerHTML = `
+            <tr><td colspan="6">Gagal memuat laporan.</td></tr>
+        `;
+        return;
+    }
+
+    let totalPendapatan = 0;
+
+    daftarLaporan.innerHTML = "";
+
+    if (data.length === 0) {
+        daftarLaporan.innerHTML = `
+            <tr><td colspan="6">Belum ada data penjualan.</td></tr>
+        `;
+    }
+
+    data.forEach(function(transaksi, index) {
+
+        const tanggal = new Date(transaksi.tanggal_transaksi)
+            .toLocaleDateString("id-ID");
+
+        const namaPelanggan = transaksi.pelanggan
+            ? transaksi.pelanggan.nama_pelanggan
+            : "-";
+
+        const total = Number(transaksi.total_harga) || 0;
+
+        if (transaksi.status_transaksi === "Selesai") {
+            totalPendapatan += total;
+        }
+
+        const baris = document.createElement("tr");
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${transaksi.id_transaksi}</td>
+            <td>${tanggal}</td>
+            <td>${namaPelanggan}</td>
+            <td>${total.toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</td>
+            <td>${transaksi.status_transaksi || "-"}</td>
+        `;
+
+        daftarLaporan.appendChild(baris);
+    });
+
+    document.getElementById("totalTransaksi").textContent = data.length;
+
+        const { data: detail, error: errorDetail } = await supabaseClient
+        .from("detail_transaksi")
+        .select("jumlah");
+
+    if (errorDetail) {
+        console.error("Gagal mengambil jumlah produk:", errorDetail.message);
+        document.getElementById("totalProdukTerjual").textContent = "0";
+    } else {
+        const jumlahProduk = detail.reduce(function(total, item) {
+            return total + Number(item.jumlah || 0);
+        }, 0);
+
+        document.getElementById("totalProdukTerjual").textContent = jumlahProduk;
+    }
+    document.getElementById("totalPendapatan").textContent =
+        totalPendapatan.toLocaleString("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        });
+}
+
+// MENAMPILKAN PRODUK UNTUK PELANGGAN
+async function tampilkanProdukPelanggan(idTempat = "daftarProdukPelanggan") {
+
+    const daftarProduk = document.getElementById(idTempat);
+
+    if (!daftarProduk) return;
+
+    const { data, error } = await supabaseClient
+        .from("produk")
+        .select(`
+            id_produk,
+            nama_produk,
+            harga,
+            stok,
+            foto_produk,
+            kategori (
+                nama_kategori
+            )
+        `)
+        .gt("stok", 0)
+        .order("id_produk", { ascending: true });
+
+    if (error) {
+        console.error("Gagal mengambil produk:", error.message);
+        daftarProduk.innerHTML = "<p>Gagal memuat produk.</p>";
+        return;
+    }
+
+    if (data.length === 0) {
+        daftarProduk.innerHTML = "<p>Belum ada produk tersedia.</p>";
+        return;
+    }
+
+    daftarProduk.innerHTML = "";
+
+    data.forEach(function(produk) {
+
+        const kartu = document.createElement("div");
+        kartu.className = "produk-card";
+
+        kartu.innerHTML = `
+            <div class="produk-gambar">
+                ${
+                    produk.foto_produk
+                    ? `<img src="${produk.foto_produk}" alt="${produk.nama_produk}">`
+                    : `<div class="gambar-kosong">Tidak ada foto</div>`
+                }
+            </div>
+
+            <h3>${produk.nama_produk}</h3>
+
+            <p>${produk.kategori?.nama_kategori || "-"}</p>
+
+            <h4>${Number(produk.harga).toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</h4>
+
+            <p>Stok: ${produk.stok}</p>
+            <button class="btn-keranjang"
+                onclick="tambahKeKeranjang(${produk.id_produk})">
+                Masukkan Keranjang
+            </button>
+        `;
+
+        daftarProduk.appendChild(kartu);
+    });
+}
+
+// FITUR LUPA PASSWORD
+const tombolLupaPassword = document.querySelector(".forgot-password");
+
+if (tombolLupaPassword) {
+    tombolLupaPassword.addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("emailLogin").value.trim();
+
+        if (!email) {
+            alert("Masukkan email terlebih dahulu!");
+            document.getElementById("emailLogin").focus();
+            return;
+        }
+
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin
+        });
+
+        if (error) {
+            alert("Gagal mengirim email pemulihan: " + error.message);
+        } else {
+            alert("Link untuk mengatur ulang password berhasil dikirim. Periksa email Anda.");
+        }
+    });
+}
+
+// DATA KERANJANG BELANJA
+let keranjangBelanja = [];
+
+// MENAMBAHKAN PRODUK KE KERANJANG
+async function tambahKeKeranjang(idProduk) {
+
+    const { data: produk, error } = await supabaseClient
+        .from("produk")
+        .select("id_produk, nama_produk, harga, stok")
+        .eq("id_produk", idProduk)
+        .single();
+
+    if (error) {
+        alert("Gagal mengambil data produk.");
+        console.error(error.message);
+        return;
+    }
+
+    const produkAda = keranjangBelanja.find(function(item) {
+        return item.id_produk === idProduk;
+    });
+
+    if (produkAda) {
+        if (produkAda.jumlah >= produk.stok) {
+            alert("Jumlah produk melebihi stok yang tersedia.");
+            return;
+        }
+
+        produkAda.jumlah++;
+    } else {
+        keranjangBelanja.push({
+            id_produk: produk.id_produk,
+            nama_produk: produk.nama_produk,
+            harga: Number(produk.harga),
+            jumlah: 1
+        });
+    }
+
+    alert(produk.nama_produk + " berhasil ditambahkan ke keranjang!");
+}
+
+// MENAMPILKAN ISI KERANJANG
+function tampilkanKeranjang() {
+
+    const daftarKeranjang = document.getElementById("daftarKeranjang");
+    const totalKeranjang = document.getElementById("totalKeranjang");
+
+    if (!daftarKeranjang || !totalKeranjang) return;
+
+    daftarKeranjang.innerHTML = "";
+
+    let total = 0;
+
+    if (keranjangBelanja.length === 0) {
+        daftarKeranjang.innerHTML = `
+            <tr>
+                <td colspan="6">Keranjang masih kosong.</td>
+            </tr>
+        `;
+    }
+
+    keranjangBelanja.forEach(function(item, index) {
+
+        const subtotal = item.harga * item.jumlah;
+        total += subtotal;
+
+        const baris = document.createElement("tr");
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${item.nama_produk}</td>
+            <td>${item.harga.toLocaleString("id-ID")}</td>
+            <td>${item.jumlah}</td>
+            <td>${subtotal.toLocaleString("id-ID")}</td>
+            <td>
+                <button onclick="hapusDariKeranjang(${item.id_produk})">
+                    Hapus
+                </button>
+            </td>
+        `;
+
+        daftarKeranjang.appendChild(baris);
+    });
+
+    totalKeranjang.textContent = "Total: " +
+        total.toLocaleString("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        });
+}
+
+// MENGHAPUS PRODUK DARI KERANJANG
+function hapusDariKeranjang(idProduk) {
+
+    const konfirmasi = confirm(
+        "Apakah Anda yakin ingin menghapus produk ini dari keranjang?"
+    );
+
+    if (!konfirmasi) return;
+
+    keranjangBelanja = keranjangBelanja.filter(function(item) {
+        return item.id_produk !== idProduk;
+    });
+
+    tampilkanKeranjang();
+
+    alert("Produk berhasil dihapus dari keranjang.");
+}
+
+// MEMBUKA HALAMAN KERANJANG
+const menuKeranjang = document.getElementById("menuKeranjang");
+
+if (menuKeranjang) {
+    menuKeranjang.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        document.getElementById("halamanPelangganUtama").style.display = "none";
+        document.getElementById("halamanKeranjang").style.display = "block";
+
+        tampilkanKeranjang();
+    });
+}
+
+// KEMBALI KE HALAMAN PELANGGAN
+const btnKembaliBelanja = document.getElementById("btnKembaliBelanja");
+
+if (btnKembaliBelanja) {
+    btnKembaliBelanja.addEventListener("click", function() {
+
+        document.getElementById("halamanKeranjang").style.display = "none";
+
+        document.getElementById("halamanPelangganUtama").style.display = "block";
+
+        tampilkanProdukPelanggan();
+    });
+}
+
+// TOMBOL CHECKOUT
+const btnCheckout = document.getElementById("btnCheckout");
+
+if (btnCheckout) {
+    btnCheckout.addEventListener("click", function() {
+        prosesCheckout();
+    });
+}
+
+// PROSES CHECKOUT
+async function prosesCheckout() {
+
+    if (keranjangBelanja.length === 0) {
+        alert("Keranjang belanja masih kosong!");
+        return;
+    }
+
+    const konfirmasi = confirm(
+        "Apakah Anda yakin ingin menyelesaikan pembelian?"
+    );
+
+    if (!konfirmasi) return;
+
+    const daftarBarang = keranjangBelanja.map(function(item) {
+        return {
+            id_produk: item.id_produk,
+            jumlah: item.jumlah
+        };
+    });
+
+    const { data, error } = await supabaseClient.rpc(
+        "buat_transaksi",
+        {
+            p_items: daftarBarang
+        }
+    );
+
+    if (error) {
+        console.error("Checkout gagal:", error.message);
+        alert("Checkout gagal: " + error.message);
+        return;
+    }
+
+    keranjangBelanja = [];
+
+    tampilkanKeranjang();
+
+    alert("Pesanan berhasil dibuat!");
+
+    document.getElementById("halamanKeranjang").style.display = "none";
+    document.getElementById("halamanPelangganUtama").style.display = "block";
+
+}
+
+// MENAMPILKAN PESANAN SAYA
+async function tampilkanPesananSaya() {
+
+    const daftarPesanan = document.getElementById("daftarPesananSaya");
+
+    daftarPesanan.innerHTML = `
+        <tr>
+            <td colspan="5">Memuat pesanan...</td>
+        </tr>
+    `;
+
+    const { data: pelanggan, error: errorPelanggan } =
+        await supabaseClient
+            .from("pelanggan")
+            .select("id_pelanggan")
+            .eq("user_id", (await supabaseClient.auth.getUser()).data.user.id)
+            .single();
+
+    if (errorPelanggan) {
+        console.error(errorPelanggan.message);
+        daftarPesanan.innerHTML = `
+            <tr><td colspan="5">Gagal mengambil data pelanggan.</td></tr>
+        `;
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("transaksi")
+        .select("*")
+        .eq("id_pelanggan", pelanggan.id_pelanggan)
+        .order("tanggal_transaksi", { ascending: false });
+
+    if (error) {
+        console.error(error.message);
+        daftarPesanan.innerHTML = `
+            <tr><td colspan="5">Gagal memuat pesanan.</td></tr>
+        `;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        daftarPesanan.innerHTML = `
+            <tr><td colspan="5">Belum ada pesanan.</td></tr>
+        `;
+        return;
+    }
+
+    daftarPesanan.innerHTML = "";
+
+    data.forEach(function(pesanan, index) {
+
+        const baris = document.createElement("tr");
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${pesanan.id_transaksi}</td>
+            <td>${new Date(pesanan.tanggal_transaksi).toLocaleDateString("id-ID")}</td>
+            <td>${Number(pesanan.total_harga).toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</td>
+            <td>${pesanan.status_transaksi}</td>
+        `;
+
+        daftarPesanan.appendChild(baris);
+
+    });
+}
+
+ // MEMBUKA HALAMAN PESANAN SAYA
+const menuPesananSaya = document.getElementById("menuPesananSaya");
+
+if (menuPesananSaya) {
+    menuPesananSaya.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        document.getElementById("halamanPelangganUtama").style.display = "none";
+        document.getElementById("halamanKeranjang").style.display = "none";
+        document.getElementById("halamanPesananSaya").style.display = "block";
+
+        tampilkanPesananSaya();
+    });
+}
+
+// KEMBALI DARI HALAMAN PESANAN
+const btnKembaliDariPesanan = document.getElementById("btnKembaliDariPesanan");
+
+if (btnKembaliDariPesanan) {
+    btnKembaliDariPesanan.addEventListener("click", function() {
+        document.getElementById("halamanPesananSaya").style.display = "none";
+        document.getElementById("halamanPelangganUtama").style.display = "block";
+
+        tampilkanProdukPelanggan();
+    });
+}
+
+// MENAMPILKAN PROFIL PELANGGAN
+async function tampilkanProfilSaya() {
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        alert("Silakan login kembali.");
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("pelanggan")
+        .select("nama_pelanggan, email, no_telepon, alamat")
+        .eq("user_id", userData.user.id)
+        .single();
+
+    if (error) {
+        console.error("Gagal mengambil profil:", error.message);
+        alert("Gagal mengambil data profil.");
+        return;
+    }
+
+    document.getElementById("profilNama").textContent =
+        data.nama_pelanggan || "-";
+
+    document.getElementById("profilEmail").textContent =
+        data.email || "-";
+
+    document.getElementById("profilTelepon").textContent =
+        data.no_telepon || "-";
+
+    document.getElementById("profilAlamat").textContent =
+        data.alamat || "-";
+}
+
+ // MEMBUKA HALAMAN PROFIL SAYA
+const menuProfilSaya = document.getElementById("menuProfilSaya");
+
+if (menuProfilSaya) {
+    menuProfilSaya.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        document.getElementById("halamanPelangganUtama").style.display = "none";
+        document.getElementById("halamanKeranjang").style.display = "none";
+        document.getElementById("halamanPesananSaya").style.display = "none";
+        document.getElementById("halamanProfilSaya").style.display = "block";
+
+        tampilkanProfilSaya();
+    });
+}
+
+// KEMBALI DARI HALAMAN PROFIL
+const btnKembaliDariProfil = document.getElementById("btnKembaliDariProfil");
+
+if (btnKembaliDariProfil) {
+    btnKembaliDariProfil.addEventListener("click", function() {
+        document.getElementById("halamanProfilSaya").style.display = "none";
+        document.getElementById("halamanPelangganUtama").style.display = "block";
+
+        tampilkanProdukPelanggan();
+    });
+}
+
+ // KEMBALI KE BERANDA PELANGGAN
+const menuBerandaPelanggan = document.getElementById("menuBerandaPelanggan");
+
+if (menuBerandaPelanggan) {
+    menuBerandaPelanggan.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        document.getElementById("halamanKeranjang").style.display = "none";
+        document.getElementById("halamanPesananSaya").style.display = "none";
+        document.getElementById("halamanProfilSaya").style.display = "none";
+        document.getElementById("halamanPelangganUtama").style.display = "block";
+
+        tampilkanProdukPelanggan();
+    });
+}
+
+
+ // MEMBUKA HALAMAN SEMUA PRODUK
+const menuSemuaProduk = document.getElementById("menuSemuaProduk");
+
+if (menuSemuaProduk) {
+    menuSemuaProduk.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        document.getElementById("halamanPelangganUtama").style.display = "none";
+        document.getElementById("halamanKeranjang").style.display = "none";
+        document.getElementById("halamanPesananSaya").style.display = "none";
+        document.getElementById("halamanProfilSaya").style.display = "none";
+
+        document.getElementById("halamanSemuaProduk").style.display = "block";
+
+        tampilkanProdukPelanggan("daftarSemuaProduk");
+    });
+}
+
+// KEMBALI DARI SEMUA PRODUK
+const btnKembaliDariSemuaProduk =
+    document.getElementById("btnKembaliDariSemuaProduk");
+
+if (btnKembaliDariSemuaProduk) {
+    btnKembaliDariSemuaProduk.addEventListener("click", function() {
+        document.getElementById("halamanSemuaProduk").style.display = "none";
+        document.getElementById("halamanPelangganUtama").style.display = "block";
+
+        tampilkanProdukPelanggan();
+    });
+}
+
+// PENCARIAN SEMUA PRODUK
+async function cariSemuaProduk() {
+
+    const kataKunci = document
+        .getElementById("inputCariSemuaProduk")
+        .value.trim();
+
+    const daftarProduk = document.getElementById("daftarSemuaProduk");
+
+    daftarProduk.innerHTML = "<p>Mencari produk...</p>";
+
+    let query = supabaseClient
+        .from("produk")
+        .select(`
+            id_produk,
+            nama_produk,
+            harga,
+            stok,
+            foto_produk,
+            kategori (nama_kategori)
+        `)
+        .gt("stok", 0)
+        .order("id_produk", { ascending: true });
+
+    if (kataKunci !== "") {
+        query = query.ilike("nama_produk", `%${kataKunci}%`);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+        console.error(error.message);
+        daftarProduk.innerHTML = "<p>Gagal mencari produk.</p>";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        daftarProduk.innerHTML = "<p>Produk tidak ditemukan.</p>";
+        return;
+    }
+
+    daftarProduk.innerHTML = "";
+
+    data.forEach(function(produk) {
+
+        const kartu = document.createElement("div");
+        kartu.className = "produk-card";
+
+        kartu.innerHTML = `
+        <div class="produk-gambar">
+            ${
+                produk.foto_produk
+                ? `<img src="${produk.foto_produk}" alt="${produk.nama_produk}">`
+                : `<div class="gambar-kosong">Tidak ada foto</div>`
+            }
+        </div>
+
+        <h3>${produk.nama_produk}</h3>
+        <p>${produk.kategori?.nama_kategori || "-"}</p>
+            <p>Harga: ${Number(produk.harga).toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</p>
+            <p>Stok: ${produk.stok}</p>
+            <button onclick="tambahKeKeranjang(${produk.id_produk})">
+                Masukkan Keranjang
+            </button>
+        `;
+
+        daftarProduk.appendChild(kartu);
+    });
+}
+
+// MENGHUBUNGKAN TOMBOL PENCARIAN
+const btnCariSemuaProduk = document.getElementById("btnCariSemuaProduk");
+
+if (btnCariSemuaProduk) {
+    btnCariSemuaProduk.addEventListener("click", function() {
+        cariSemuaProduk();
+    });
+}
+
+// PENCARIAN DENGAN TOMBOL ENTER
+const inputCariSemuaProduk = document.getElementById("inputCariSemuaProduk");
+
+if (inputCariSemuaProduk) {
+    inputCariSemuaProduk.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            cariSemuaProduk();
+        }
+    });
+}
+
+ // TOMBOL LIHAT PRODUK DI BERANDA
+const btnLihatProduk = document.getElementById("btnLihatProduk");
+
+if (btnLihatProduk) {
+    btnLihatProduk.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        document.getElementById("halamanPelangganUtama").style.display = "none";
+        document.getElementById("halamanKeranjang").style.display = "none";
+        document.getElementById("halamanPesananSaya").style.display = "none";
+        document.getElementById("halamanProfilSaya").style.display = "none";
+
+        document.getElementById("halamanSemuaProduk").style.display = "block";
+
+        document.getElementById("inputCariSemuaProduk").value = "";
+
+        tampilkanProdukPelanggan("daftarSemuaProduk");
+    });
+}
+async function lihatDetailTransaksi(idTransaksi) {
+    const { data, error } = await supabaseClient
+        .from("detail_transaksi")
+        .select(`
+            jumlah,
+            harga_satuan,
+            subtotal,
+            produk (
+                nama_produk
+            )
+        `)
+        .eq("id_transaksi", idTransaksi);
+
+    if (error) {
+        console.error("Gagal mengambil detail transaksi:", error.message);
+        alert("Gagal memuat detail transaksi!");
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        alert("Detail barang tidak ditemukan.");
+        return;
+    }
+
+    let isiDetail = "DETAIL TRANSAKSI\n\n";
+
+    data.forEach(function(item, index) {
+        const namaProduk = item.produk
+            ? item.produk.nama_produk
+            : "Produk tidak ditemukan";
+
+        const harga = Number(item.harga_satuan)
+            .toLocaleString("id-ID");
+
+        const subtotal = Number(item.subtotal)
+            .toLocaleString("id-ID");
+
+        isiDetail +=
+            (index + 1) + ". " + namaProduk + "\n" +
+            "   Harga: Rp" + harga + "\n" +
+            "   Jumlah: " + item.jumlah + "\n" +
+            "   Subtotal: Rp" + subtotal + "\n\n";
+    });
+
+    alert(isiDetail);
+}

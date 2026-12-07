@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Perabotan Rumah Tangga</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- HALAMAN LOGIN -->
+    <section id="halamanLogin">
+        <div class="login-container">
+            <div class="login-info">
+                <h1>Toko Perabotan Rumah Tangga</h1>
+                <p>
+                    Lengkapi kebutuhan rumah Anda dengan
+                    pilihan perabotan berkualitas.
+                </p>
+            </div>
+
+            <div class="login-form">
+                <h2>Selamat Datang!</h2>
+                <p>Silakan login ke akun Anda.</p>
+
+                <div class="role-button">
+                    <button type="button" class="role-option active" data-role="admin">Admin</button>
+                    <button type="button" class="role-option" data-role="pelanggan">Pelanggan</button>
+                </div>
+
+                <form id="formLogin">
+                    <label for="emailLogin">Email</label>
+                    <input type="email" id="emailLogin" placeholder="Masukkan email" required>
+                                    
+                <label for="passwordLogin">Password</label>
+                <input type="password" id="passwordLogin" placeholder="Masukkan password" required>
+
+                <a href="#" class="forgot-password">Lupa Password?</a>
+
+                <button type="submit" class="btn-login">Masuk</button>
+                </form>
+
+                <p class="register">
+                    Belum punya akun?
+                    <a href="#" id="linkDaftar">Daftar sekarang</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HALAMAN REGISTRASI -->
+    <section id="halamanRegister" style="display:none;">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>Buat Akun</h1>
+                <p>Daftar sebagai pelanggan Toko Perabotan Rumah Tangga.</p>
+
+                <form id="formRegister">
+                    <label for="nama">Nama Lengkap</label>
+                    <input type="text" id="nama" placeholder="Masukkan nama lengkap" required>
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Masukkan email" required>
+
+                    <label for="password">Password</label>
+                    <input type="password" id="password" minlength="6" placeholder="Buat password" required>
+
+                    <label for="konfirmasiPassword">Konfirmasi Password</label>
+                    <input type="password" id="konfirmasiPassword" minlength="6" placeholder="Ulangi password" required>
+
+                    <button type="submit" class="login-button">Daftar Sekarang</button>
+                </form>
+
+                <p class="register-link">
+                    Sudah punya akun?
+                    <a href="#" id="linkLogin">Login di sini</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DASHBOARD ADMIN -->
+    <section id="halamanAdmin" style="display:none;">
+        <div class="admin-layout">
+            <aside class="admin-sidebar">
+                <div class="admin-brand">
+                    <h2>Toko Perabotan Rumah Tangga</h2>
+                    <p>Panel Admin</p>
+                </div>
+
+                <nav>
+                    <a href="#" class="menu-admin active" data-halaman="dashboardAdmin">Dashboard</a>
+                    <a href="#" class="menu-admin" data-halaman="halamanProduk">Data Produk</a>
+                    <a href="#" class="menu-admin" data-halaman="halamanPelanggan">Data Pelanggan</a>
+                    <a href="#" class="menu-admin" data-halaman="halamanTransaksi">Transaksi</a>
+                    <a href="#" class="menu-admin" data-halaman="halamanLaporan">Laporan Penjualan</a>
+                    <a href="#" id="btnLogoutAdmin">Logout</a>
+                </nav>
+            </aside>
+
+            <main class="admin-main">
+
+                <div id="dashboardAdmin">
+                    <header class="admin-header">
+                        <div>
+                            <h1>Dashboard</h1>
+                            <p>Ringkasan aktivitas toko</p>
+                        </div>
+                        <span>Administrator</span>
+                    </header>
+
+                    <section class="welcome-card">
+                        <h2>Selamat Datang, Admin!</h2>
+                        <p>Selamat datang di halaman pengelolaan Toko Perabotan Rumah Tangga.</p>
+                    </section>
+
+                   <section class="dashboard-cards">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <span>Total Produk</span>
+                        <strong id="totalProduk">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <span>Total Pelanggan</span>
+                        <strong id="totalPelanggan">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🛒</div>
+                        <span>Total Transaksi</span>
+                        <strong id="totalTransaksi">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <span>Total Penjualan</span>
+                        <strong id="totalPenjualan">Rp0</strong>
+                    </div>
+
+                </section>
+
+                    <section class="dashboard-note">
+                        <h2>Informasi Toko</h2>
+                        <p>Gunakan menu di sebelah kiri untuk mengelola toko.</p>
+                    </section>
+                </div>
+
+                <!-- HALAMAN PRODUK -->
+                <div id="halamanProduk" style="display:none;">
+                    <header class="admin-header">
+                        <div>
+                            <h1>Data Produk</h1>
+                            <p>Kelola produk toko Anda</p>
+                        </div>
+                        <span>Administrator</span>
+                    </header>
+
+                    <section class="welcome-card">
+                        <h2>Daftar Produk</h2>
+                        <p>Tambahkan dan kelola produk perabotan rumah tangga.</p>
+                        <button type="button" id="btnTambahProduk">+ Tambah Produk</button>
+                    </section>
+
+                    <div class="product-form-card" id="formProduk" style="display:none;">
+                        <h2>Tambah Produk Baru</h2>
+
+                        <form id="formTambahProduk">
+                            <label for="namaProduk">Nama Produk</label>
+                            <input type="text" id="namaProduk" placeholder="Masukkan nama produk" required>
+
+                            <label for="kategoriProduk">Kategori</label>
+                            <select id="kategoriProduk" required>
+                                <option value="">Pilih Kategori</option>
+                            </select>
+
+                            <label for="hargaProduk">Harga</label>
+                            <input type="number" id="hargaProduk" min="0" placeholder="Masukkan harga" required>
+
+                            <label for="stokProduk">Stok</label>
+                            <input type="number" id="stokProduk" min="0" placeholder="Masukkan jumlah stok" required>
+
+                            <label for="deskripsiProduk">Deskripsi</label>
+                            <textarea id="deskripsiProduk" rows="4" placeholder="Masukkan deskripsi produk"></textarea>
+
+                            <label for="fotoProduk">Foto Produk</label>
+                            <input type="url" id="fotoProduk" placeholder="Masukkan URL foto produk">
+
+                            <div class="product-form-actions">
+                                <button type="submit" id="btnSimpanProduk">Simpan Produk</button>
+                                <button type="button" id="btnBatalProduk">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <section class="dashboard-note">
+                        <h2>Daftar Data Produk</h2>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Nama Produk</th>
+                                        <th>Kategori</th>
+                                        <th>Harga</th>
+                                        <th>Stok</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daftarProduk">
+                                    <tr><td colspan="6">Memuat data produk...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- HALAMAN LAINNYA, DIISI BERTAHAP -->
+                
+                <div id="halamanPelanggan" style="display:none;">
+
+                    <header class="admin-header">
+                        <div>
+                            <h1>Data Pelanggan</h1>
+                            <p>Kelola informasi pelanggan toko Anda.</p>
+                        </div>
+                        <span>Administrator</span>
+                    </header>
+
+                    <section class="welcome-card">
+                        <h2>Daftar Pelanggan</h2>
+                        <p>Data pelanggan yang telah mendaftar di toko.</p>
+                    </section>
+
+                    <section class="dashboard-note">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Nama Pelanggan</th>
+                                        <th>Email</th>
+                                        <th>No. Telepon</th>
+                                        <th>Alamat</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="daftarPelanggan">
+                                    <tr>
+                                        <td colspan="5">Memuat data pelanggan...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+
+
+                
+            <div id="halamanTransaksi" style="display:none;">
+
+                <header class="admin-header">
+                    <div>
+                        <h1>Transaksi</h1>
+                        <p>Kelola transaksi pembelian pelanggan.</p>
+                    </div>
+                    <span>Administrator</span>
+                </header>
+
+                <section class="welcome-card">
+                    <h2>Daftar Transaksi</h2>
+                    <p>Informasi seluruh transaksi pembelian pelanggan.</p>
+                </section>
+
+                <section class="dashboard-note">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>ID Transaksi</th>
+                                    <th>Tanggal</th>
+                                    <th>Pelanggan</th>
+                                    <th>Total Harga</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="daftarTransaksi">
+                                <tr>
+                                    <td colspan="6">Memuat data transaksi...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+                
+        <div id="halamanLaporan" style="display:none;">
+
+            <header class="admin-header">
+                <div>
+                    <h1>Laporan Penjualan</h1>
+                    <p>Ringkasan hasil penjualan toko.</p>
+                </div>
+                <span>Administrator</span>
+            </header>
+
+            <section class="dashboard-cards">
+
+                <div class="dashboard-card">
+                    <h3>Total Transaksi</h3>
+                    <h2 id="totalTransaksi">0</h2>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Total Pendapatan</h3>
+                    <h2 id="totalPendapatan">Rp0</h2>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Produk Terjual</h3>
+                    <h2 id="totalProdukTerjual">0</h2>
+                </div>
+
+            </section>
+
+            <section class="dashboard-note">
+                <h2>Riwayat Penjualan</h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>ID Transaksi</th>
+                                <th>Tanggal</th>
+                                <th>Pelanggan</th>
+                                <th>Total Harga</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="daftarLaporan">
+                            <tr>
+                                <td colspan="6">Memuat laporan...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+            </main>
+        </div>
+    </section>
+
+    <!-- DASHBOARD PELANGGAN -->
+    <section id="halamanPelangganUtama" style="display:none;">
+        <div class="customer-dashboard">
+            <header class="customer-header">
+                <h2>Toko Perabotan Rumah Tangga</h2>
+                <nav>
+                    <a href="#" id="menuBerandaPelanggan">Beranda</a>
+                    <a href="#" id="menuSemuaProduk">Semua Produk</a>
+                    <a href="#" id="menuKeranjang">Keranjang</a>
+                    <a href="#" id="menuPesananSaya">Pesanan Saya</a>
+                    <a href="#" id="menuProfilSaya">Profil Saya</a>
+                    <a href="#" id="btnLogoutPelanggan">Logout</a>
+                </nav>
+            </header>
+
+            <main class="customer-main">
+                <section class="customer-welcome">
+                    <h1>Selamat Datang!</h1>
+                    <p>Temukan berbagai pilihan perabotan untuk melengkapi kebutuhan rumah Anda.</p>
+                    <a href="#" class="customer-shop-button" id="btnLihatProduk">Lihat Produk</a>
+                </section>
+
+        <section class="customer-products">
+
+            <h2>Jelajahi Kebutuhan Rumah Anda</h2>
+
+            <p>Berbagai pilihan perabotan rumah tangga tersedia di toko kami.</p>
+
+            <div id="daftarProdukPelanggan" class="produk-grid">
+
+                <p>Memuat produk...</p>
+
+            </div>
+
+        </section>
+
+            </main>
+        </div>
+    </section>
+
+    <!-- HALAMAN SEMUA PRODUK -->
+    <section id="halamanSemuaProduk" style="display:none;">
+
+        <button id="btnKembaliDariSemuaProduk">
+            Kembali ke Beranda
+        </button>
+
+        <h1>Semua Produk</h1>
+        <p>Temukan berbagai perabotan untuk kebutuhan rumah Anda.</p>
+
+        <div class="pencarian-produk">
+            <input
+                type="text"
+                id="inputCariSemuaProduk"
+                placeholder="Cari nama produk..."
+            >
+            <button id="btnCariSemuaProduk">
+                Cari
+            </button>
+        </div>
+
+        <div id="daftarSemuaProduk" class="produk-grid">
+            <p>Memuat produk...</p>
+        </div>
+
+    </section>
+
+    <section id="halamanKeranjang" style="display:none;">
+    <button id="btnKembaliBelanja">
+        Kembali ke Beranda
+    </button>
+
+        <h1>Keranjang Belanja</h1>
+        <p>Daftar produk yang ingin Anda beli.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Produk</th>
+                        <th>Harga</th>
+                        <th>Jumlah</th>
+                        <th>Subtotal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="daftarKeranjang">
+                    <tr>
+                        <td colspan="6">Keranjang masih kosong.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="totalKeranjang">Total: Rp0</h3>
+        <button id="btnCheckout">
+            Checkout Sekarang
+        </button>
+
+    </section>
+
+    <!-- HALAMAN PESANAN SAYA -->
+    <section id="halamanPesananSaya" style="display:none;">
+
+        <button id="btnKembaliDariPesanan">
+            Kembali ke Beranda
+        </button>
+
+        <h1>Pesanan Saya</h1>
+        <p>Berikut adalah riwayat pesanan Anda.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Pesanan</th>
+                        <th>Tanggal</th>
+                        <th>Total Harga</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="daftarPesananSaya">
+                    <tr>
+                        <td colspan="5">Memuat pesanan...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- HALAMAN PROFIL SAYA -->
+    <section id="halamanProfilSaya" style="display:none;">
+
+        <button id="btnKembaliDariProfil">
+            Kembali ke Beranda
+        </button>
+
+        <h1>Profil Saya</h1>
+        <p>Informasi akun pelanggan.</p>
+
+        <div class="profil-foto">
+            <img
+                src="https://i.pravatar.cc/300?utm_source=chatgpt.com"
+                alt="Foto Profil"
+            >
+        </div>
+
+        <div class="profil-container">
+
+            <div class="profil-item">
+                <label>Laura Johanes</label>
+                <p id="profilNama">Memuat...</p>
+            </div>
+
+            <div class="profil-item">
+                <label>Email</label>
+                <p id="profilEmail">Memuat...</p>
+            </div>
+
+            <div class="profil-item">
+                <label>Nomor Telepon</label>
+                <p id="profilTelepon">Memuat...</p>
+            </div>
+
+            <div class="profil-item">
+                <label>Alamat</label>
+                <p id="profilAlamat">Memuat...</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Toko Perabotan Rumah Tangga</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="login-container">
+
+        <div class="login-info">
+            <h1>Toko Perabotan Rumah Tangga</h1>
+            <p>
+                Lengkapi kebutuhan rumah Anda dengan
+                pilihan perabotan berkualitas.
+            </p>
+        </div>
+
+        <div class="login-form">
+            <h2>Selamat Datang!</h2>
+            <p>Silakan login ke akun Anda.</p>
+
+            <div class="role-button">
+                <button type="button" class="role-option active" data-role="admin">
+                    Admin
+                </button>
+
+                <button type="button" class="role-option" data-role="pelanggan">
+                    Pelanggan
+                </button>
+            </div>
+
+            
+            <form id="formLogin">
+
+                <label for="emailLogin">Email</label>
+                <input
+                    type="email"
+                    id="emailLogin"
+                    placeholder="Masukkan email"
+                    required
+                >
+
+                <label for="passwordLogin">Password</label>
+                <input
+                    type="password"
+                    id="passwordLogin"
+                    placeholder="Masukkan password"
+                    required
+                >
+
+                <a href="#" class="forgot-password">Lupa Password?</a>
+
+                <button type="submit" class="btn-login">
+                    Masuk
+                </button>
+
+            </form>
+
+            <p class="register">
+                Belum punya akun? <a href="register.html">Daftar sekarang</a>
+            </p>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js"></script>
+
+</body>
+</html>

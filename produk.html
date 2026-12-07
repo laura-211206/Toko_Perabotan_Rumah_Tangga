@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Produk - Toko Perabotan Rumah Tangga</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <h2>Toko Perabotan Rumah Tangga</h2>
+                <p>Panel Admin</p>
+            </div>
+
+            <nav>
+                <a href="dashboard-admin.html">Dashboard</a>
+                <a href="produk.html" class="active">Data Produk</a>
+                <a href="#">Data Pelanggan</a>
+                <a href="#">Transaksi</a>
+                <a href="#">Laporan Penjualan</a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-header">
+                <div>
+                    <h1>Data Produk</h1>
+                    <p>Kelola produk toko Anda</p>
+                </div>
+
+                <span>Administrator</span>
+            </header>
+
+            <section class="welcome-card">
+                <h2>Daftar Produk</h2>
+                <p>Tambahkan dan kelola produk perabotan rumah tangga.</p>
+
+                <button type="button" id="btnTambahProduk">
+                    + Tambah Produk
+                </button>
+            </section>
+
+        <div class="product-form-card" id="formProduk" style="display: none;">
+
+            <h2>Tambah Produk Baru</h2>
+
+            <form id="formTambahProduk">
+
+                <label for="namaProduk">Nama Produk</label>
+                <input type="text" id="namaProduk"
+                    placeholder="Masukkan nama produk" required>
+
+                <label for="kategoriProduk">Kategori</label>
+                <select id="kategoriProduk" required>
+                    <option value="">Pilih Kategori</option>
+                </select>
+
+                <label for="hargaProduk">Harga</label>
+                <input type="number" id="hargaProduk"
+                    placeholder="Masukkan harga" min="0" required>
+
+                <label for="stokProduk">Stok</label>
+                <input type="number" id="stokProduk"
+                    placeholder="Masukkan jumlah stok" min="0" required>
+
+                <label for="deskripsiProduk">Deskripsi</label>
+                <textarea id="deskripsiProduk"
+                        placeholder="Masukkan deskripsi produk"
+                        rows="4"></textarea>
+
+                <label for="fotoProduk">Foto Produk</label>
+                <input type="url" id="fotoProduk"
+                    placeholder="Masukkan URL foto produk">
+
+                <div class="product-form-actions">
+                    <button type="submit" id="btnSimpanProduk">
+                        Simpan Produk
+                    </button>
+
+                    <button type="button" id="btnBatalProduk">
+                        Batal
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+            <section class="dashboard-note">
+                <h2>Daftar Data Produk</h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Nama Produk</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Stok</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="daftarProduk">
+                            <tr>
+                                <td colspan="6">Memuat data produk...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js"></script>
+
+</body>
+</html>
