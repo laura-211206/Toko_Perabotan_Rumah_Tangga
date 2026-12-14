@@ -49,7 +49,7 @@ async function tampilkanStatistikDashboard() {
     let totalPenjualan = 0;
 
     transaksi.forEach(function(item) {
-        if (item.status_transaksi === "Selesai") {
+        if (item.status_transaksi === "Lunas") {
             totalPenjualan += Number(item.total_harga) || 0;
         }
     });
@@ -202,6 +202,8 @@ if (formRegister) {
 
         const nama = document.getElementById("nama").value.trim();
         const email = document.getElementById("email").value.trim();
+        const noTelepon = document.getElementById("noTeleponRegister").value.trim();
+        const alamat = document.getElementById("alamatRegister").value.trim();
         const password = document.getElementById("password").value;
         const konfirmasiPassword = document.getElementById("konfirmasiPassword").value;
 
@@ -215,7 +217,9 @@ if (formRegister) {
             password: password,
             options: {
                 data: {
-                    nama_lengkap: nama
+                    nama_lengkap: nama,
+                    no_telepon: noTelepon,
+                    alamat: alamat
                 }
             }
         });
@@ -344,9 +348,9 @@ async function tampilkanKategoriProduk() {
 
 tampilkanKategoriProduk();
 
+
 // MENYIMPAN PRODUK KE SUPABASE
 const formTambahProduk = document.getElementById("formTambahProduk");
-
 
 if (formTambahProduk) {
     formTambahProduk.addEventListener("submit", async function(event) {
@@ -354,18 +358,30 @@ if (formTambahProduk) {
 
         const namaProduk = document.getElementById("namaProduk").value.trim();
         const kategoriProduk = document.getElementById("kategoriProduk").value;
-        const hargaProduk = document.getElementById("hargaProduk").value;
-        const stokProduk = document.getElementById("stokProduk").value;
+        const hargaProduk = Number(document.getElementById("hargaProduk").value);
+        const stokProduk = Number(document.getElementById("stokProduk").value);
+        const diskonProduk = Number(document.getElementById("diskonProduk").value);
         const deskripsiProduk = document.getElementById("deskripsiProduk").value.trim();
         const fotoProduk = document.getElementById("fotoProduk").value.trim();
+
+        // Validasi diskon
+        if (
+            !Number.isInteger(diskonProduk) ||
+            diskonProduk < 0 ||
+            diskonProduk > 100
+        ) {
+            alert("Diskon harus berupa bilangan bulat antara 0 sampai 100!");
+            return;
+        }
 
         const dataProduk = {
             nama_produk: namaProduk,
             id_kategori: Number(kategoriProduk),
-            harga: Number(hargaProduk),
-            stok: Number(stokProduk),
+            harga: hargaProduk,
+            stok: stokProduk,
+            diskon_persen: diskonProduk,
             deskripsi: deskripsiProduk,
-            foto_produk: fotoProduk || null
+            foto_produk: fotoProduk || undefined
         };
 
         let hasil;
@@ -394,6 +410,7 @@ if (formTambahProduk) {
         window.idProdukDiedit = null;
 
         formTambahProduk.reset();
+
         document.getElementById("formProduk").style.display = "none";
         document.getElementById("btnTambahProduk").style.display = "inline-block";
 
@@ -604,8 +621,11 @@ async function editProduk(id) {
     document.getElementById("namaProduk").value = data.nama_produk;
     document.getElementById("kategoriProduk").value = data.id_kategori;
     document.getElementById("hargaProduk").value = data.harga;
+    document.getElementById("diskonProduk").value =
+    data.diskon_persen ?? 0;
     document.getElementById("stokProduk").value = data.stok;
     document.getElementById("deskripsiProduk").value = data.deskripsi || "";
+    document.getElementById("fotoProduk").value = data.foto_produk || "";
 
     document.getElementById("formProduk").style.display = "block";
 
@@ -750,6 +770,7 @@ async function hapusPelanggan(id) {
 
     tampilkanDataPelanggan();
 }
+
 // MENAMPILKAN DATA TRANSAKSI
 async function tampilkanDataTransaksi() {
     const daftarTransaksi = document.getElementById("daftarTransaksi");
@@ -763,6 +784,8 @@ async function tampilkanDataTransaksi() {
             tanggal_transaksi,
             total_harga,
             status_transaksi,
+            metode_pembayaran,
+            bukti_pembayaran,
             pelanggan (
                 nama_pelanggan
             )
@@ -774,7 +797,7 @@ async function tampilkanDataTransaksi() {
 
         daftarTransaksi.innerHTML = `
             <tr>
-                <td colspan="6">Gagal memuat data transaksi.</td>
+                <td colspan="9">Gagal memuat data transaksi.</td>
             </tr>
         `;
         return;
@@ -783,7 +806,7 @@ async function tampilkanDataTransaksi() {
     if (data.length === 0) {
         daftarTransaksi.innerHTML = `
             <tr>
-                <td colspan="6">Belum ada transaksi.</td>
+                <td colspan="9">Belum ada transaksi.</td>
             </tr>
         `;
         return;
@@ -808,23 +831,52 @@ async function tampilkanDataTransaksi() {
                 maximumFractionDigits: 0
             });
 
+        let tombolBukti = "-";
+
+        if (transaksi.metode_pembayaran === "Transfer Bank") {
+            tombolBukti = transaksi.bukti_pembayaran
+                ? `<a href="${transaksi.bukti_pembayaran}" target="_blank">
+                       Lihat Bukti
+                   </a>`
+                : "Belum diunggah";
+        }
+
         baris.innerHTML = `
             <td>${index + 1}</td>
             <td>${transaksi.id_transaksi}</td>
             <td>${tanggal}</td>
             <td>${namaPelanggan}</td>
             <td>${totalHarga}</td>
+            <td>${transaksi.metode_pembayaran || "-"}</td>
+            <td>${tombolBukti}</td>
             <td>${transaksi.status_transaksi}</td>
             <td>
                 <button onclick="lihatDetailTransaksi(${transaksi.id_transaksi})">
                     Detail
                 </button>
+
+                ${
+                    transaksi.metode_pembayaran === "Transfer Bank" &&
+                    transaksi.status_transaksi === "Menunggu Pembayaran" &&
+                    transaksi.bukti_pembayaran
+                    ? `
+                        <button onclick="verifikasiPembayaran(${transaksi.id_transaksi}, 'Lunas')">
+                            Konfirmasi Pembayaran
+                        </button>
+
+                        <button onclick="verifikasiPembayaran(${transaksi.id_transaksi}, 'Pembayaran Ditolak')">
+                            Tolak
+                        </button>
+                    `
+                    : ""
+                }
             </td>
         `;
 
         daftarTransaksi.appendChild(baris);
     });
 }
+
 
 // MENAMPILKAN LAPORAN PENJUALAN
 async function tampilkanLaporanPenjualan() {
@@ -875,7 +927,7 @@ async function tampilkanLaporanPenjualan() {
 
         const total = Number(transaksi.total_harga) || 0;
 
-        if (transaksi.status_transaksi === "Selesai") {
+        if (transaksi.status_transaksi === "Lunas") {
             totalPendapatan += total;
         }
 
@@ -897,7 +949,7 @@ async function tampilkanLaporanPenjualan() {
         daftarLaporan.appendChild(baris);
     });
 
-    document.getElementById("totalTransaksi").textContent = data.length;
+    document.getElementById("totalTransaksiLaporan").textContent = data.length;
 
         const { data: detail, error: errorDetail } = await supabaseClient
         .from("detail_transaksi")
@@ -934,6 +986,7 @@ async function tampilkanProdukPelanggan(idTempat = "daftarProdukPelanggan") {
             id_produk,
             nama_produk,
             harga,
+            diskon_persen,
             stok,
             foto_produk,
             kategori (
@@ -956,10 +1009,16 @@ async function tampilkanProdukPelanggan(idTempat = "daftarProdukPelanggan") {
 
     daftarProduk.innerHTML = "";
 
-    data.forEach(function(produk) {
+   data.forEach(function(produk) {
 
-        const kartu = document.createElement("div");
-        kartu.className = "produk-card";
+    const hargaAsli = Number(produk.harga) || 0;
+    const diskon = Number(produk.diskon_persen) || 0;
+    const hargaDiskon = Math.round(
+        hargaAsli * (100 - diskon) / 100
+    );
+
+    const kartu = document.createElement("div");
+    kartu.className = "produk-card";
 
         kartu.innerHTML = `
             <div class="produk-gambar">
@@ -968,22 +1027,56 @@ async function tampilkanProdukPelanggan(idTempat = "daftarProdukPelanggan") {
                     ? `<img src="${produk.foto_produk}" alt="${produk.nama_produk}">`
                     : `<div class="gambar-kosong">Tidak ada foto</div>`
                 }
-            </div>
 
+                ${
+                    diskon > 0
+                    ? `<span class="label-diskon">${diskon}% OFF</span>`
+                    : ""
+                }
+            </div>
             <h3>${produk.nama_produk}</h3>
 
             <p>${produk.kategori?.nama_kategori || "-"}</p>
 
-            <h4>${Number(produk.harga).toLocaleString("id-ID", {
+            ${
+    diskon > 0
+    ? `
+        <p style="text-decoration: line-through; color: #888;">
+            ${hargaAsli.toLocaleString("id-ID", {
                 style: "currency",
                 currency: "IDR",
                 maximumFractionDigits: 0
-            })}</h4>
+            })}
+        </p>
+
+        <h4 style="color: #3F4A3C;">
+                    ${hargaDiskon.toLocaleString("id-ID", {
+                        style: "currency",
+                        currency: "IDR",
+                        maximumFractionDigits: 0
+                    })}
+                </h4>
+            `
+            : `
+                <h4>
+                    ${hargaAsli.toLocaleString("id-ID", {
+                        style: "currency",
+                        currency: "IDR",
+                        maximumFractionDigits: 0
+                    })}
+                </h4>
+            `
+        }
 
             <p>Stok: ${produk.stok}</p>
-            <button class="btn-keranjang"
+                        <button class="btn-keranjang"
                 onclick="tambahKeKeranjang(${produk.id_produk})">
                 Masukkan Keranjang
+            </button>
+
+            <button class="btn-beli-sekarang"
+                onclick="beliSekarang(${produk.id_produk})">
+                Beli Sekarang
             </button>
         `;
 
@@ -1026,7 +1119,7 @@ async function tambahKeKeranjang(idProduk) {
 
     const { data: produk, error } = await supabaseClient
         .from("produk")
-        .select("id_produk, nama_produk, harga, stok")
+        .select("id_produk, nama_produk, harga, diskon_persen, stok")
         .eq("id_produk", idProduk)
         .single();
 
@@ -1048,10 +1141,19 @@ async function tambahKeKeranjang(idProduk) {
 
         produkAda.jumlah++;
     } else {
+        const hargaAsli = Number(produk.harga) || 0;
+        const diskon = Number(produk.diskon_persen) || 0;
+
+        const hargaDiskon = Math.round(
+            hargaAsli * (100 - diskon) / 100
+        );
+
         keranjangBelanja.push({
             id_produk: produk.id_produk,
             nama_produk: produk.nama_produk,
-            harga: Number(produk.harga),
+            harga_asli: hargaAsli,
+            diskon_persen: diskon,
+            harga: hargaDiskon,
             jumlah: 1
         });
     }
@@ -1088,10 +1190,35 @@ function tampilkanKeranjang() {
 
         baris.innerHTML = `
             <td>${index + 1}</td>
+
             <td>${item.nama_produk}</td>
-            <td>${item.harga.toLocaleString("id-ID")}</td>
+
+            <td>
+                ${
+                    item.diskon_persen > 0
+                    ? `
+                        <span style="text-decoration: line-through; color: #888;">
+                            ${item.harga_asli.toLocaleString("id-ID")}
+                        </span>
+                        <br>
+                        <strong style="color: #3F4A3C;">
+                            ${item.harga.toLocaleString("id-ID")}
+                        </strong>
+                        <br>
+                        <small style="color: #E8A09A;">
+                            Diskon ${item.diskon_persen}%
+                        </small>
+                    `
+                    : item.harga.toLocaleString("id-ID")
+                }
+            </td>
+
             <td>${item.jumlah}</td>
+
             <td>${subtotal.toLocaleString("id-ID")}</td>
+
+            <td>Menunggu Checkout</td>
+
             <td>
                 <button onclick="hapusDariKeranjang(${item.id_produk})">
                     Hapus
@@ -1186,10 +1313,20 @@ async function prosesCheckout() {
         };
     });
 
+    const metodePembayaran = document.querySelector(
+        'input[name="metodePembayaran"]:checked'
+    ).value;
+    console.log("Metode pembayaran dipilih:", metodePembayaran);
+    console.log("Data yang dikirim:", {
+        p_items: daftarBarang,
+        p_metode_pembayaran: metodePembayaran
+    });
+
     const { data, error } = await supabaseClient.rpc(
         "buat_transaksi",
         {
-            p_items: daftarBarang
+            p_items: daftarBarang,
+            p_metode_pembayaran: metodePembayaran
         }
     );
 
@@ -1209,7 +1346,75 @@ async function prosesCheckout() {
     document.getElementById("halamanPelangganUtama").style.display = "block";
 
 }
+async function beliSekarang(idProduk) {
 
+    const { data: produk, error } = await supabaseClient
+        .from("produk")
+        .select("id_produk, nama_produk, harga, diskon_persen, stok")
+        .eq("id_produk", idProduk)
+        .single();
+
+    if (error) {
+        alert("Gagal mengambil data produk.");
+        console.error(error.message);
+        return;
+    }
+
+    if (produk.stok < 1) {
+        alert("Stok produk habis.");
+        return;
+    }
+
+    const hargaAsli = Number(produk.harga) || 0;
+    const diskon = Number(produk.diskon_persen) || 0;
+
+    const hargaDiskon = Math.round(
+        hargaAsli * (100 - diskon) / 100
+    );
+
+    const konfirmasi = confirm(
+        "Beli " + produk.nama_produk +
+        " dengan harga " +
+        hargaDiskon.toLocaleString("id-ID") +
+        "?"
+    );
+
+    if (!konfirmasi) return;
+
+    const daftarBarang = [
+        {
+            id_produk: produk.id_produk,
+            jumlah: 1
+        }
+    ];
+
+    const pilihanMetode = document.querySelector(
+        'input[name="metodePembayaran"]:checked'
+    );
+
+    if (!pilihanMetode) {
+        alert("Silakan pilih metode pembayaran terlebih dahulu.");
+        return;
+    }
+
+    const { data, error: errorCheckout } = await supabaseClient.rpc(
+        "buat_transaksi",
+        {
+            p_items: daftarBarang,
+            p_metode_pembayaran: pilihanMetode.value
+        }
+    );
+
+    if (errorCheckout) {
+        console.error("Checkout gagal:", errorCheckout.message);
+        alert("Checkout gagal: " + errorCheckout.message);
+        return;
+    }
+
+    alert("Pembelian berhasil! ID Transaksi: " + data);
+
+    tampilkanProdukPelanggan();
+}
 // MENAMPILKAN PESANAN SAYA
 async function tampilkanPesananSaya() {
 
@@ -1217,21 +1422,26 @@ async function tampilkanPesananSaya() {
 
     daftarPesanan.innerHTML = `
         <tr>
-            <td colspan="5">Memuat pesanan...</td>
+            <td colspan="8">Memuat pesanan...</td>
         </tr>
     `;
+
+    const { data: userData } = await supabaseClient.auth.getUser();
+    const user = userData.user;
+
+    if (!user) return;
 
     const { data: pelanggan, error: errorPelanggan } =
         await supabaseClient
             .from("pelanggan")
             .select("id_pelanggan")
-            .eq("user_id", (await supabaseClient.auth.getUser()).data.user.id)
+            .eq("user_id", user.id)
             .single();
 
     if (errorPelanggan) {
         console.error(errorPelanggan.message);
         daftarPesanan.innerHTML = `
-            <tr><td colspan="5">Gagal mengambil data pelanggan.</td></tr>
+            <tr><td colspan="8">Gagal mengambil data pelanggan.</td></tr>
         `;
         return;
     }
@@ -1245,14 +1455,14 @@ async function tampilkanPesananSaya() {
     if (error) {
         console.error(error.message);
         daftarPesanan.innerHTML = `
-            <tr><td colspan="5">Gagal memuat pesanan.</td></tr>
+            <tr><td colspan="8">Gagal memuat pesanan.</td></tr>
         `;
         return;
     }
 
     if (!data || data.length === 0) {
         daftarPesanan.innerHTML = `
-            <tr><td colspan="5">Belum ada pesanan.</td></tr>
+            <tr><td colspan="8">Belum ada pesanan.</td></tr>
         `;
         return;
     }
@@ -1260,6 +1470,35 @@ async function tampilkanPesananSaya() {
     daftarPesanan.innerHTML = "";
 
     data.forEach(function(pesanan, index) {
+
+        let bukti = "Tidak diperlukan";
+
+        if (pesanan.metode_pembayaran === "Transfer Bank") {
+            bukti = pesanan.bukti_pembayaran
+                ? `<a href="${pesanan.bukti_pembayaran}" target="_blank">Lihat Bukti</a>`
+                : `
+                    <input
+                        type="file"
+                        class="inputBuktiPembayaran"
+                        data-id="${pesanan.id_transaksi}"
+                        accept="image/*"
+                    >
+                `;
+        }
+        
+            let aksi = `
+                <button onclick="lihatDetailPesanan(${pesanan.id_transaksi})">
+                    Detail
+                </button>
+            `;
+
+            if (pesanan.status_transaksi === "Menunggu Pembayaran") {
+                aksi += `
+                    <button onclick="batalkanPesanan(${pesanan.id_transaksi})">
+                        Batalkan Pesanan
+                    </button>
+                `;
+            }
 
         const baris = document.createElement("tr");
 
@@ -1272,13 +1511,20 @@ async function tampilkanPesananSaya() {
                 currency: "IDR",
                 maximumFractionDigits: 0
             })}</td>
-            <td>${pesanan.status_transaksi}</td>
+            <td>${pesanan.metode_pembayaran || "-"}</td>  
+            <td>
+                <span class="status-pesanan status-${(pesanan.status_transaksi || "lainnya").toLowerCase().replace(/\s+/g, "-")}">
+                    ${pesanan.status_transaksi || "-"}
+                </span>
+            </td>
+            <td>${bukti}</td>
+            <td>${aksi}</td>
         `;
 
         daftarPesanan.appendChild(baris);
-
     });
 }
+
 
  // MEMBUKA HALAMAN PESANAN SAYA
 const menuPesananSaya = document.getElementById("menuPesananSaya");
@@ -1436,6 +1682,7 @@ async function cariSemuaProduk() {
             id_produk,
             nama_produk,
             harga,
+            diskon_persen,
             stok,
             foto_produk,
             kategori (nama_kategori)
@@ -1455,37 +1702,80 @@ async function cariSemuaProduk() {
         return;
     }
 
-    if (!data || data.length === 0) {
-        daftarProduk.innerHTML = "<p>Produk tidak ditemukan.</p>";
-        return;
-    }
+        if (!data || data.length === 0) {
+            daftarProduk.innerHTML = "<p>Produk tidak ditemukan.</p>";
+            return;
+        }
 
-    daftarProduk.innerHTML = "";
+        daftarProduk.innerHTML = "";
 
-    data.forEach(function(produk) {
+        data.forEach(function(produk) {
 
-        const kartu = document.createElement("div");
-        kartu.className = "produk-card";
+            const hargaAsli = Number(produk.harga) || 0;
+            const diskon = Number(produk.diskon_persen) || 0;
+            const hargaDiskon = Math.round(
+                hargaAsli * (100 - diskon) / 100
+            );
 
-        kartu.innerHTML = `
-        <div class="produk-gambar">
-            ${
-                produk.foto_produk
-                ? `<img src="${produk.foto_produk}" alt="${produk.nama_produk}">`
-                : `<div class="gambar-kosong">Tidak ada foto</div>`
-            }
-        </div>
+            const kartu = document.createElement("div");
+            kartu.className = "produk-card";
 
-        <h3>${produk.nama_produk}</h3>
-        <p>${produk.kategori?.nama_kategori || "-"}</p>
-            <p>Harga: ${Number(produk.harga).toLocaleString("id-ID", {
+            kartu.innerHTML = `
+            <div class="produk-gambar">
+                ${
+                    produk.foto_produk
+                    ? `<img src="${produk.foto_produk}" alt="${produk.nama_produk}">`
+                    : `<div class="gambar-kosong">Tidak ada foto</div>`
+                }
+
+                ${
+                    diskon > 0
+                    ? `<span class="label-diskon">${diskon}% OFF</span>`
+                    : ""
+                }
+            </div>
+
+                <h3>${produk.nama_produk}</h3>
+                <p>${produk.kategori?.nama_kategori || "-"}</p>
+                    ${
+            diskon > 0
+            ? `
+            <p style="text-decoration: line-through; color: #888;">
+                ${hargaAsli.toLocaleString("id-ID", {
+                    style: "currency",
+                    currency: "IDR",
+                    maximumFractionDigits: 0
+                })}
+            </p>
+
+            <span style="background-color: #E8A09A; color: white; padding: 4px 8px; border-radius: 6px;">
+                Diskon ${diskon}%
+            </span>
+
+            <h4 style="color: #3F4A3C;">
+                ${hargaDiskon.toLocaleString("id-ID", {
+                    style: "currency",
+                    currency: "IDR",
+                    maximumFractionDigits: 0
+                })}
+            </h4>
+        `
+        : `
+            <p>Harga: ${hargaAsli.toLocaleString("id-ID", {
                 style: "currency",
                 currency: "IDR",
                 maximumFractionDigits: 0
             })}</p>
+        `
+    }
             <p>Stok: ${produk.stok}</p>
             <button onclick="tambahKeKeranjang(${produk.id_produk})">
                 Masukkan Keranjang
+            </button>
+
+            <button class="btn-beli-sekarang"
+                onclick="beliSekarang(${produk.id_produk})">
+                Beli Sekarang
             </button>
         `;
 
@@ -1578,3 +1868,268 @@ async function lihatDetailTransaksi(idTransaksi) {
 
     alert(isiDetail);
 }
+
+// MENAMPILKAN INFORMASI REKENING BERDASARKAN METODE PEMBAYARAN
+const pilihanPembayaran = document.querySelectorAll(
+    'input[name="metodePembayaran"]'
+);
+
+const informasiRekening = document.getElementById("informasiRekening");
+
+function tampilkanInformasiRekening() {
+    const metode = document.querySelector(
+        'input[name="metodePembayaran"]:checked'
+    );
+
+    if (metode && informasiRekening) {
+        informasiRekening.style.display =
+            metode.value === "Transfer Bank" ? "block" : "none";
+    }
+}
+
+pilihanPembayaran.forEach(function(pilihan) {
+    pilihan.addEventListener("change", tampilkanInformasiRekening);
+});
+
+tampilkanInformasiRekening();
+
+
+async function unggahBuktiPembayaran(file, idTransaksi) {
+
+    if (!file) {
+        alert("Pilih foto bukti transfer terlebih dahulu.");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("File harus berupa gambar.");
+        return;
+    }
+
+    const namaFile = `${idTransaksi}_${Date.now()}_${file.name}`;
+    const lokasiFile = `bukti-transfer/${namaFile}`;
+
+    // Upload gambar ke Storage
+    const { data: uploadData, error: errorUpload } =
+        await supabaseClient
+            .storage
+            .from("bukti-pembayaran")
+            .upload(lokasiFile, file);
+
+    if (errorUpload) {
+        console.error("Upload gagal:", errorUpload);
+        alert("Gagal mengunggah: " + errorUpload.message);
+        return;
+    }
+
+    console.log("Upload berhasil:", uploadData);
+
+    // Ambil URL gambar
+    const { data: urlData } = supabaseClient
+        .storage
+        .from("bukti-pembayaran")
+        .getPublicUrl(lokasiFile);
+
+    const publicUrl = urlData.publicUrl;
+
+    console.log("URL bukti pembayaran:", publicUrl);
+
+    // Simpan URL ke tabel transaksi
+    const { data: updateData, error: errorUpdate } =
+        await supabaseClient
+            .from("transaksi")
+            .update({
+                bukti_pembayaran: publicUrl
+            })
+            .eq("id_transaksi", idTransaksi)
+            .select();
+
+    if (errorUpdate) {
+        console.error("Update transaksi gagal:", errorUpdate);
+        alert("Gagal menyimpan URL: " + errorUpdate.message);
+        return;
+    }
+
+    console.log("Data transaksi diperbarui:", updateData);
+
+    if (!updateData || updateData.length === 0) {
+        alert("URL tidak tersimpan. Periksa izin UPDATE pada tabel transaksi.");
+        return;
+    }
+
+    alert("Bukti pembayaran berhasil diunggah!");
+
+    tampilkanPesananSaya();
+}
+
+
+document.getElementById("daftarPesananSaya").addEventListener("change", function(event) {
+
+    if (event.target.classList.contains("inputBuktiPembayaran")) {
+
+        const file = event.target.files[0];
+        const idTransaksi = event.target.dataset.id;
+
+        if (file) {
+            unggahBuktiPembayaran(file, idTransaksi);
+        }
+
+    }
+
+});
+
+async function verifikasiPembayaran(idTransaksi, statusBaru) {
+
+    const konfirmasi = confirm(
+        "Apakah Anda yakin ingin mengubah status pembayaran?"
+    );
+
+    if (!konfirmasi) return;
+
+    const { error } = await supabaseClient
+        .from("transaksi")
+        .update({
+            status_transaksi: statusBaru
+        })
+        .eq("id_transaksi", idTransaksi);
+
+    if (error) {
+        console.error("Gagal mengubah status:", error.message);
+        alert("Gagal mengubah status pembayaran: " + error.message);
+        return;
+    }
+
+    alert("Status pembayaran berhasil diperbarui!");
+
+    tampilkanDataTransaksi();
+}
+
+async function batalkanPesanan(idTransaksi) {
+
+    const konfirmasi = confirm(
+        "Apakah Anda yakin ingin membatalkan pesanan ini? Stok produk akan dikembalikan."
+    );
+
+    if (!konfirmasi) return;
+
+    const { error } = await supabaseClient.rpc(
+        "batalkan_pesanan",
+        {
+            p_id_transaksi: idTransaksi
+        }
+    );
+
+    if (error) {
+        console.error("Gagal membatalkan pesanan:", error.message);
+        alert("Gagal membatalkan pesanan: " + error.message);
+        return;
+    }
+
+    alert("Pesanan berhasil dibatalkan dan stok produk telah dikembalikan!");
+
+    await tampilkanPesananSaya();
+}
+
+
+async function lihatDetailPesanan(idTransaksi) {
+
+    const modal = document.getElementById("modalDetailPesanan");
+    const isiDetail = document.getElementById("isiDetailPesanan");
+    const totalDetail = document.getElementById("totalDetailPesanan");
+
+    modal.style.display = "flex";
+
+    isiDetail.innerHTML = `
+        <tr>
+            <td colspan="5">Memuat detail pesanan...</td>
+        </tr>
+    `;
+
+    totalDetail.textContent = "Total: Rp0";
+
+    const { data, error } = await supabaseClient
+        .from("detail_transaksi")
+        .select(`
+            jumlah,
+            harga_satuan,
+            subtotal,
+            produk (
+                nama_produk
+            )
+        `)
+        .eq("id_transaksi", idTransaksi);
+
+    if (error) {
+        console.error("Gagal mengambil detail pesanan:", error.message);
+
+        isiDetail.innerHTML = `
+            <tr>
+                <td colspan="5">Gagal memuat detail pesanan.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        isiDetail.innerHTML = `
+            <tr>
+                <td colspan="5">Detail produk tidak ditemukan.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    let total = 0;
+
+    isiDetail.innerHTML = "";
+
+    data.forEach(function(item, index) {
+
+        total += Number(item.subtotal);
+
+        const baris = document.createElement("tr");
+
+        baris.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${item.produk?.nama_produk || "Produk"}</td>
+            <td>${Number(item.harga_satuan).toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</td>
+            <td>${item.jumlah}</td>
+            <td>${Number(item.subtotal).toLocaleString("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            })}</td>
+        `;
+
+        isiDetail.appendChild(baris);
+    });
+
+    totalDetail.textContent =
+        "Total: " + total.toLocaleString("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        });
+}
+
+// TUTUP POPUP DETAIL PESANAN
+document.getElementById("btnTutupDetailPesanan")
+    ?.addEventListener("click", function() {
+
+        document.getElementById("modalDetailPesanan").style.display = "none";
+
+    });
+
+const modalDetail = document.getElementById("modalDetailPesanan");
+
+modalDetail?.addEventListener("click", function(event) {
+
+    if (event.target === modalDetail) {
+        modalDetail.style.display = "none";
+    }
+
+});

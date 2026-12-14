@@ -864,16 +864,20 @@ body:has(.customer-dashboard) {
     color: #3F4A3C;
 }
 
-/* HALAMAN KERANJANG BELANJA */
+
+/* PENYEMPURNAAN HALAMAN KERANJANG */
 #halamanKeranjang {
     padding: 30px;
     background: #F6F3EC;
     min-height: 100vh;
+    color: #3F4A3C;
 }
 
 #halamanKeranjang h1 {
     color: #3F4A3C;
     margin-top: 25px;
+    margin-bottom: 10px;
+    font-size: 28px;
 }
 
 #halamanKeranjang > p {
@@ -885,33 +889,43 @@ body:has(.customer-dashboard) {
     background: #FFFFFF;
     padding: 20px;
     border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(63, 74, 60, 0.08);
+    box-shadow: 0 4px 18px rgba(63, 74, 60, 0.08);
     overflow-x: auto;
 }
 
 #halamanKeranjang table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 650px;
 }
 
 #halamanKeranjang th {
-    background: #A8B5A0;
+    background: #E8EDE3;
     color: #3F4A3C;
-    padding: 14px;
+    padding: 16px;
     text-align: left;
+    font-size: 14px;
 }
 
 #halamanKeranjang td {
-    padding: 14px;
-    border-bottom: 1px solid #E8E8E0;
+    padding: 16px;
+    border-bottom: 1px solid #E8EDE3;
     color: #3F4A3C;
+    font-size: 14px;
 }
 
-#halamanKeranjang h3 {
+#halamanKeranjang tbody tr:hover {
+    background: #F8FAF6;
+}
+
+#halamanKeranjang #totalKeranjang {
     color: #3F4A3C;
     text-align: right;
-    margin: 25px 10px;
+    margin: 25px 5px;
+    font-size: 23px;
+    font-weight: 700;
 }
+
 
 /* TOMBOL HALAMAN PELANGGAN */
 #halamanKeranjang button,
@@ -1061,6 +1075,7 @@ body:has(.customer-dashboard) {
 }
 /* GAMBAR PRODUK */
 .produk-gambar {
+    position: relative;
     width: 100%;
     height: 200px;
     overflow: hidden;
@@ -1155,4 +1170,660 @@ body:has(.customer-dashboard) {
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.35);
+}
+
+/* POPUP DETAIL PESANAN */
+.modal-detail-pesanan {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.modal-detail-content {
+    background: #ffffff;
+    width: 100%;
+    max-width: 800px;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.modal-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-detail-header h2 {
+    color: #3F4A3C;
+    margin: 0;
+}
+
+
+.modal-detail-header button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #F8D7DA;
+    color: #C0392B;
+    border: none;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.modal-detail-header button:hover {
+    background: #EFAEB3;
+    color: #A93226;
+    transform: scale(1.05);
+}
+
+.modal-detail-content table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modal-detail-content th,
+.modal-detail-content td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+.modal-detail-content th {
+    background: #F6F3EC;
+    color: #3F4A3C;
+}
+
+.modal-detail-footer {
+    text-align: right;
+    margin-top: 20px;
+    color: #3F4A3C;
+    font-size: 18px;
+}
+
+/* TAMPILAN HALAMAN PESANAN SAYA */
+
+#halamanPesananSaya {
+    padding: 25px;
+    color: #3F4A3C;
+}
+
+#halamanPesananSaya h1 {
+    margin-top: 25px;
+    margin-bottom: 8px;
+    color: #3F4A3C;
+    font-size: 28px;
+}
+
+#halamanPesananSaya > p {
+    color: #64705F;
+    margin-bottom: 25px;
+}
+
+#halamanPesananSaya #btnKembaliDariPesanan {
+    background: #E8EDE3;
+    color: #3F4A3C;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#halamanPesananSaya #btnKembaliDariPesanan:hover {
+    background: #D9E3D1;
+}
+
+#halamanPesananSaya .table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    margin-top: 20px;
+}
+
+#halamanPesananSaya table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+#halamanPesananSaya thead th {
+    background: #E8EDE3;
+    color: #3F4A3C;
+    padding: 16px 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#halamanPesananSaya tbody td {
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid #EEEEEE;
+    color: #555F52;
+    font-size: 14px;
+}
+
+#halamanPesananSaya tbody tr {
+    transition: background 0.2s;
+}
+
+#halamanPesananSaya tbody tr:hover {
+    background: #FAF9F5;
+}
+
+#halamanPesananSaya tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* TOMBOL AKSI PESANAN SAYA */
+
+#halamanPesananSaya tbody button {
+    border: none;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 3px;
+    transition: 0.2s;
+}
+
+/* TOMBOL DETAIL - HIJAU LEMBUT */
+#halamanPesananSaya tbody button[onclick*="lihatDetailPesanan"] {
+    background: #a8b5a0;
+    color: #344333;
+}
+
+#halamanPesananSaya tbody button[onclick*="lihatDetailPesanan"]:hover {
+    background: #929f8b;
+    color: #263326;
+}
+
+/* TOMBOL BATALKAN PESANAN - MERAH LEMBUT */
+#halamanPesananSaya tbody button[onclick*="batalkanPesanan"] {
+    background: #e8a09a;
+    color: #7A2923;
+}
+
+#halamanPesananSaya tbody button[onclick*="batalkanPesanan"]:hover {
+    background: #D98C85;
+    color: #70251F;
+}
+
+/* TAMPILAN STATUS PESANAN */
+
+.status-pesanan {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* MENUNGGU PEMBAYARAN - KUNING */
+.status-menunggu-pembayaran {
+    background: #FFF0C2;
+    color: #987000;
+}
+
+/* DIPROSES - BIRU */
+.status-diproses {
+    background: #DCEBFA;
+    color: #315B91;
+}
+
+/* DIBATALKAN - MERAH */
+.status-dibatalkan {
+    background: #e8a09a;
+    color: #7A2923;
+}
+
+/* SELESAI - HIJAU */
+.status-selesai {
+    background: #E2EEDC;
+    color: #3F7040;
+}
+
+/* PEMBAYARAN DITOLAK - MERAH */
+.status-pembayaran-ditolak {
+    background: #e8a09a;
+    color: #7A2923;
+}
+
+/* PENYEMPURNAAN HALAMAN PROFIL SAYA */
+
+#halamanProfilSaya {
+    padding: 30px;
+    min-height: 100vh;
+    color: #3F4A3C;
+}
+
+#halamanProfilSaya h1 {
+    margin-top: 25px;
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+#halamanProfilSaya > p {
+    margin-bottom: 25px;
+    color: #64705F;
+}
+
+/* TOMBOL KEMBALI */
+#halamanProfilSaya #btnKembaliDariProfil {
+    background: #E8EDE3;
+    color: #3F4A3C;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#halamanProfilSaya #btnKembaliDariProfil:hover {
+    background: #D9E3D1;
+}
+
+/* KARTU PROFIL */
+#halamanProfilSaya .profil-container {
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 30px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(63, 74, 60, 0.08);
+}
+
+/* FOTO PROFIL */
+#halamanProfilSaya .profil-foto img {
+    width: 140px;
+    height: 140px;
+    border: 5px solid #A8B5A0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* INFORMASI PROFIL */
+#halamanProfilSaya .profil-item {
+    padding: 18px 5px;
+    border-bottom: 1px solid #E8EDE3;
+}
+
+#halamanProfilSaya .profil-item:last-child {
+    border-bottom: none;
+}
+
+#halamanProfilSaya .profil-item label {
+    color: #71806C;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+#halamanProfilSaya .profil-item p {
+    color: #3F4A3C;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* EFEK INFORMASI PROFIL */
+#halamanProfilSaya .profil-item {
+    transition: background 0.2s ease;
+    border-radius: 8px;
+    padding: 18px 12px;
+}
+
+#halamanProfilSaya .profil-item:hover {
+    background: #F6F8F3;
+}
+
+/* RESPONSIVE PROFIL */
+@media (max-width: 600px) {
+    #halamanProfilSaya {
+        padding: 18px;
+    }
+
+    #halamanProfilSaya .profil-container {
+        padding: 20px;
+    }
+
+    #halamanProfilSaya .profil-foto img {
+        width: 115px;
+        height: 115px;
+    }
+}
+
+/* TOMBOL HALAMAN KERANJANG */
+
+/* Tombol kembali ke beranda */
+#halamanKeranjang #btnKembaliBelanja {
+    background: #E8EDE3;
+    color: #3F4A3C;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#halamanKeranjang #btnKembaliBelanja:hover {
+    background: #D9E3D1;
+}
+
+/* Tombol checkout */
+#halamanKeranjang #btnCheckout {
+    display: block;
+    margin: 25px 0 10px auto;
+    background: #A8B5A0;
+    color: #344333;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#halamanKeranjang #btnCheckout:hover {
+    background: #929F8B;
+    transform: translateY(-2px);
+}
+
+/* METODE PEMBAYARAN */
+#halamanKeranjang .payment-method {
+    background: #FFFFFF;
+    padding: 22px;
+    margin-top: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(63, 74, 60, 0.07);
+}
+
+#halamanKeranjang .payment-method h3 {
+    color: #3F4A3C;
+    text-align: left;
+    margin: 0 0 18px;
+    font-size: 18px;
+}
+
+#halamanKeranjang .payment-method label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 8px 0;
+    color: #3F4A3C;
+    cursor: pointer;
+}
+
+#halamanKeranjang .payment-method input[type="radio"] {
+    accent-color: #71806C;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+#halamanKeranjang #informasiRekening {
+    background: #F6F8F3 !important;
+    border: 1px solid #E8EDE3;
+    border-radius: 12px !important;
+    line-height: 1.8;
+}
+
+#halamanKeranjang #informasiRekening h4 {
+    color: #3F4A3C;
+    margin-bottom: 8px;
+}
+
+#halamanKeranjang #informasiRekening p {
+    color: #64705F;
+    margin: 3px 0;
+}
+
+#halamanKeranjang #informasiRekening small {
+    color: #8A8065;
+}
+
+/* TOMBOL HAPUS PRODUK DI KERANJANG */
+#halamanKeranjang #daftarKeranjang button {
+    background: #E8A09A;
+    color: #7A2923;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#halamanKeranjang #daftarKeranjang button:hover {
+    background: #D98C85;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+/* TOMBOL BELI SEKARANG */
+.btn-beli-sekarang {
+    background-color: #E8A09A;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 8px;
+    width: 100%;
+    transition: 0.3s;
+}
+
+.btn-beli-sekarang:hover {
+    background-color: #D88982;
+}
+/* LABEL DISKON DI ATAS GAMBAR PRODUK */
+.label-diskon {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: #E53935;
+    color: white;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    z-index: 2;
+}
+
+/* RESPONSIVE UNTUK HP */
+@media (max-width: 600px) {
+
+    body {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+
+    /* LOGIN */
+    .login-container {
+        width: 100%;
+        min-height: auto;
+        margin: 10px auto;
+        border-radius: 12px;
+    }
+
+    .login-image {
+        width: 100%;
+        min-height: 180px;
+        padding: 20px;
+    }
+
+    .login-image .login-info h1 {
+        font-size: 23px;
+    }
+
+    .login-image .login-info p {
+        font-size: 13px;
+    }
+
+    .login-form {
+        width: 100%;
+        padding: 25px 20px;
+    }
+
+    /* DASHBOARD ADMIN */
+    .admin-sidebar {
+        padding: 15px;
+    }
+
+    .admin-main {
+        padding: 14px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-card strong {
+        font-size: 19px;
+    }
+
+    .stat-card span {
+        font-size: 12px;
+    }
+
+    .welcome-card,
+    .dashboard-note {
+        padding: 15px;
+    }
+
+    /* DASHBOARD PELANGGAN */
+    .customer-header {
+        padding: 15px;
+    }
+
+    .customer-header h2 {
+        font-size: 17px;
+    }
+
+    .customer-header nav {
+        gap: 12px;
+    }
+
+    .customer-header nav a {
+        font-size: 12px;
+    }
+
+    .customer-main {
+        margin: 18px auto;
+        padding: 0 10px;
+    }
+
+    .customer-welcome {
+        padding: 25px 18px;
+    }
+
+    .customer-welcome h1 {
+        font-size: 23px;
+    }
+
+    .customer-products {
+        padding: 18px;
+    }
+
+    /* KARTU PRODUK */
+    #halamanSemuaProduk .produk-grid,
+    .produk-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #halamanSemuaProduk .produk-card {
+        padding: 10px;
+    }
+
+    .produk-gambar {
+        height: 125px;
+    }
+
+    .produk-card h3 {
+        font-size: 14px;
+    }
+
+    .produk-card p {
+        font-size: 12px;
+    }
+
+    /* HALAMAN KERANJANG DAN PESANAN */
+    #halamanKeranjang,
+    #halamanPesananSaya,
+    #halamanProfilSaya {
+        padding: 15px;
+    }
+
+    #halamanKeranjang h1,
+    #halamanPesananSaya h1,
+    #halamanProfilSaya h1 {
+        font-size: 23px;
+    }
+
+    #halamanKeranjang .table-container,
+    #halamanPesananSaya .table-container {
+        padding: 10px;
+    }
+
+    /* FORM DAN TOMBOL */
+    .product-form-card {
+        padding: 15px;
+    }
+
+    .product-form-actions {
+        flex-wrap: wrap;
+    }
+
+    .pencarian-produk {
+        width: 100%;
+    }
+
+    .modal-detail-content {
+        padding: 15px;
+    }
+
 }

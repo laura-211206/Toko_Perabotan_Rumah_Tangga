@@ -64,6 +64,14 @@
 
                     <label for="email">Email</label>
                     <input type="email" id="email" placeholder="Masukkan email" required>
+                    <label for="noTeleponRegister">Nomor HP</label>
+                    <input type="tel" id="noTeleponRegister"
+                        placeholder="Masukkan nomor HP" required>
+
+                    <label for="alamatRegister">Alamat</label>
+                    <textarea id="alamatRegister"
+                            placeholder="Masukkan alamat lengkap"
+                            rows="3" required></textarea>
 
                     <label for="password">Password</label>
                     <input type="password" id="password" minlength="6" placeholder="Buat password" required>
@@ -180,6 +188,15 @@
                             </select>
 
                             <label for="hargaProduk">Harga</label>
+                            <label for="diskonProduk">Diskon (%)</label>
+                            <input
+                                type="number"
+                                id="diskonProduk"
+                                min="0"
+                                max="100"
+                                value="0"
+                                placeholder="Masukkan diskon (0-100)"
+                            >
                             <input type="number" id="hargaProduk" min="0" placeholder="Masukkan harga" required>
 
                             <label for="stokProduk">Stok</label>
@@ -282,6 +299,7 @@
                 <section class="dashboard-note">
                     <div class="table-container">
                         <table>
+                                                        
                             <thead>
                                 <tr>
                                     <th>No.</th>
@@ -289,15 +307,19 @@
                                     <th>Tanggal</th>
                                     <th>Pelanggan</th>
                                     <th>Total Harga</th>
+                                    <th>Metode Pembayaran</th>
+                                    <th>Bukti Pembayaran</th>
                                     <th>Status</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
+                                               
+                        <tbody id="daftarTransaksi">
+                            <tr>
+                                <td colspan="9">Memuat data transaksi...</td>
+                            </tr>
+                        </tbody>
 
-                            <tbody id="daftarTransaksi">
-                                <tr>
-                                    <td colspan="6">Memuat data transaksi...</td>
-                                </tr>
-                            </tbody>
                         </table>
                     </div>
                 </section>
@@ -319,7 +341,7 @@
 
                 <div class="dashboard-card">
                     <h3>Total Transaksi</h3>
-                    <h2 id="totalTransaksi">0</h2>
+                    <h2 id="totalTransaksiLaporan">0</h2>
                 </div>
 
                 <div class="dashboard-card">
@@ -456,13 +478,34 @@
 
                 <tbody id="daftarKeranjang">
                     <tr>
-                        <td colspan="6">Keranjang masih kosong.</td>
+                        <td colspan="7">Keranjang masih kosong.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <h3 id="totalKeranjang">Total: Rp0</h3>
+       
+        <div class="payment-method">
+            <h3>Metode Pembayaran</h3>
+
+            <label>
+                <input type="radio" name="metodePembayaran"
+                    value="Transfer Bank" checked>
+                Transfer Bank
+            </label>
+
+            <br>
+
+            <!-- INFORMASI REKENING -->
+            <div id="informasiRekening" style="margin-top:15px; padding:15px; background:#F6F3EC; border-radius:10px;">
+                <h4>Informasi Rekening Bank</h4>
+                <p>Bank: BRI</p>
+                <p>Nomor Rekening: 000000000000000</p>
+                <p>Atas Nama: Laura Clarita</p>
+            </div>
+        </div>
+
         <button id="btnCheckout">
             Checkout Sekarang
         </button>
@@ -481,25 +524,66 @@
 
         <div class="table-container">
             <table>
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>ID Pesanan</th>
-                        <th>Tanggal</th>
-                        <th>Total Harga</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+                
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>ID Pesanan</th>
+                <th>Tanggal</th>
+                <th>Total Harga</th>
+                <th>Metode Pembayaran</th>
+                <th>Status</th>
+                <th>Bukti Pembayaran</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
 
                 <tbody id="daftarPesananSaya">
                     <tr>
-                        <td colspan="5">Memuat pesanan...</td>
+                        <td colspan="8">Memuat pesanan...</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
     </section>
+
+    <!-- POPUP DETAIL PESANAN -->
+    <div id="modalDetailPesanan" class="modal-detail-pesanan" style="display:none;">
+
+        <div class="modal-detail-content">
+
+            <div class="modal-detail-header">
+                <h2>Detail Pesanan</h2>
+                <button type="button" id="btnTutupDetailPesanan">×</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Produk</th>
+                            <th>Harga Satuan</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="isiDetailPesanan">
+                        <tr>
+                            <td colspan="5">Memuat detail pesanan...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-detail-footer">
+                <strong id="totalDetailPesanan">Total: Rp0</strong>
+            </div>
+
+        </div>
+    </div>
 
     <!-- HALAMAN PROFIL SAYA -->
     <section id="halamanProfilSaya" style="display:none;">
@@ -521,7 +605,7 @@
         <div class="profil-container">
 
             <div class="profil-item">
-                <label>Laura Johanes</label>
+                <label>Profil</label>
                 <p id="profilNama">Memuat...</p>
             </div>
 
