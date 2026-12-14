@@ -1827,3 +1827,66 @@ body:has(.customer-dashboard) {
     }
 
 }
+
+/* TAMPILAN BERANDA PELANGGAN */
+.customer-main {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 6px 25px;
+}
+
+.customer-welcome {
+    background-color: #AEBBA8;
+    color: #3F4A3C;
+    padding: 10px 20px;
+    border-radius: 14px;
+    margin: 0;
+    box-shadow: none;
+}
+
+.customer-welcome h1 {
+    color: #3F4A3C;
+    font-size: 26px;
+    margin-bottom: 3px;
+}
+
+.customer-welcome p {
+    color: #4F5B4B;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.customer-shop-button {
+    display: inline-block;
+    background-color: #FFFFFF;
+    color: #3F4A3C;
+    padding: 9px 12px;
+    border: 1px solid #D5D5D5;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.customer-shop-button:hover {
+    background-color: #F0F0F0;
+}
+
+/* PENYESUAIAN UNTUK HP */
+@media (max-width: 600px) {
+    .customer-main {
+        padding: 6px 10px;
+    }
+
+    .customer-welcome {
+        padding: 12px;
+    }
+
+    .customer-welcome h1 {
+        font-size: 21px;
+    }
+
+    .customer-welcome p {
+        font-size: 12px;
+    }
+}
