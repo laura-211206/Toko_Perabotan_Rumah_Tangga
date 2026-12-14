@@ -1890,3 +1890,57 @@ body:has(.customer-dashboard) {
         font-size: 12px;
     }
 }
+
+/* PRODUK UNGGULAN DI BERANDA */
+.customer-products,
+.customer-categories {
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.customer-products h2,
+.customer-categories h2 {
+    color: #3F4A3C;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+/* GRID PRODUK UNGGULAN */
+.produk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+}
+
+/* GRID KATEGORI */
+.kategori-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+/* KARTU KATEGORI */
+.kategori-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E3DA;
+    border-radius: 12px;
+    padding: 20px 15px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.kategori-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.kategori-card h3 {
+    color: #3F4A3C;
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.kategori-card p {
+    color: #64705F;
+    font-size: 12px;
+}

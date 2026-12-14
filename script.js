@@ -291,7 +291,8 @@ if (formLogin) {
         }
         else {
             tampilkanHalaman("halamanPelangganUtama");
-            tampilkanProdukPelanggan();
+            tampilkanProdukUnggulan();
+            tampilkanKategoriPelanggan();
         }
 
     });
@@ -1081,6 +1082,147 @@ async function tampilkanProdukPelanggan(idTempat = "daftarProdukPelanggan") {
         `;
 
         daftarProduk.appendChild(kartu);
+    });
+}
+
+// MENAMPILKAN PRODUK UNGGULAN DI BERANDA PELANGGAN
+async function tampilkanProdukUnggulan() {
+    console.log("Fungsi produk unggulan dijalankan!");
+
+    const daftarProduk = document.getElementById("daftarProdukUnggulan");
+
+    if (!daftarProduk) return;
+
+    const { data, error } = await supabaseClient
+        .from("produk")
+        .select(`
+            id_produk,
+            nama_produk,
+            harga,
+            diskon_persen,
+            stok,
+            foto_produk,
+            kategori (
+                nama_kategori
+            )
+        `)
+        .gt("stok", 0)
+        .order("id_produk", { ascending: true })
+        .limit(4);
+
+    if (error) {
+        console.error("Gagal memuat produk unggulan:", error.message);
+        daftarProduk.innerHTML = "<p>Produk unggulan gagal dimuat.</p>";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        daftarProduk.innerHTML = "<p>Belum ada produk tersedia.</p>";
+        return;
+    }
+
+    daftarProduk.innerHTML = "";
+
+    data.forEach(function(produk) {
+
+        const hargaAsli = Number(produk.harga) || 0;
+        const diskon = Number(produk.diskon_persen) || 0;
+        const hargaDiskon = Math.round(
+            hargaAsli * (100 - diskon) / 100
+        );
+
+        const kartu = document.createElement("div");
+        kartu.className = "produk-card";
+
+        kartu.innerHTML = `
+            <div class="produk-gambar">
+                ${
+                    produk.foto_produk
+                    ? `<img src="${produk.foto_produk}" alt="${produk.nama_produk}">`
+                    : `<div class="gambar-kosong">Tidak ada foto</div>`
+                }
+
+                ${
+                    diskon > 0
+                    ? `<span class="label-diskon">${diskon}% OFF</span>`
+                    : ""
+                }
+            </div>
+
+            <h3>${produk.nama_produk}</h3>
+            <p>${produk.kategori?.nama_kategori || "-"}</p>
+
+            ${
+                diskon > 0
+                ? `
+                    <p style="text-decoration: line-through; color: #888;">
+                        ${hargaAsli.toLocaleString("id-ID", {
+                            style: "currency",
+                            currency: "IDR",
+                            maximumFractionDigits: 0
+                        })}
+                    </p>
+                    <h4>
+                        ${hargaDiskon.toLocaleString("id-ID", {
+                            style: "currency",
+                            currency: "IDR",
+                            maximumFractionDigits: 0
+                        })}
+                    </h4>
+                `
+                : `
+                    <h4>
+                        ${hargaAsli.toLocaleString("id-ID", {
+                            style: "currency",
+                            currency: "IDR",
+                            maximumFractionDigits: 0
+                        })}
+                    </h4>
+                `
+            }
+        `;
+
+        daftarProduk.appendChild(kartu);
+    });
+}
+
+// MENAMPILKAN KATEGORI DI BERANDA PELANGGAN
+async function tampilkanKategoriPelanggan() {
+
+    const daftarKategori = document.getElementById("daftarKategoriPelanggan");
+
+    if (!daftarKategori) return;
+
+    const { data, error } = await supabaseClient
+        .from("kategori")
+        .select("id_kategori, nama_kategori, deskripsi")
+        .order("id_kategori", { ascending: true });
+
+    if (error) {
+        console.error("Gagal memuat kategori:", error.message);
+        daftarKategori.innerHTML = "<p>Kategori gagal dimuat.</p>";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        daftarKategori.innerHTML = "<p>Belum ada kategori.</p>";
+        return;
+    }
+
+    daftarKategori.innerHTML = "";
+
+    data.forEach(function(kategori) {
+
+        const kartu = document.createElement("div");
+        kartu.className = "kategori-card";
+
+        kartu.innerHTML = `
+            <div class="kategori-icon">🪑</div>
+            <h3>${kategori.nama_kategori}</h3>
+            <p>${kategori.deskripsi || ""}</p>
+        `;
+
+        daftarKategori.appendChild(kartu);
     });
 }
 
